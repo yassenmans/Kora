@@ -1,5 +1,5 @@
 /* تسريع التحميل: اللعبة بتفتح من الكاش وبتتحدث في الخلفية، والصور بتتخزن */
-const APP='hawari-app-v2',IMGS='hawari-img-v1';
+const APP='hawari-app-v4',IMGS='hawari-img-v1';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
