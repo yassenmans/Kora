@@ -581,10 +581,10 @@ function tick(){if(X.paused||X.over)return;X.min++;
   const pg=Math.min(.6,Math.max(.04,.22*Math.pow(atk/df,2.2))),r=Math.random(),sc=pickScorer(mine?X.A:X.B);X.sh[mine?0:1]++;
   if(r<pg){mine?X.ga++:X.gb++;let as=null;
    if(mine){st_(sc.id).g++;const c=X.A.pl.filter(p=>p!==sc&&!p.red&&p.pos!=='GK'&&p.pos!=='DEF');if(c.length&&Math.random()<.7){as=pk(c);st_(as.id).a++}}
-   X.goals.push({m:X.min,n:sc.n,my:mine});if(mine)cheer();say(`⚽ جوووون! ${sc.n} يسجل ${mine?'لفريقك':'للمنافس'}${as?' (تمريرة '+as.n+')':''}`,'g',mine)}
+   X.goals.push({m:X.min,n:sc.n,my:mine});if(mine)cheer();else oppGoal();say(`⚽ جوووون! ${sc.n} يسجل ${mine?'لفريقك':'للمنافس'}${as?' (تمريرة '+as.n+')':''}`,'g',mine)}
   else if(r<pg+.28){if(!mine){const gk=X.A.pl.find((p,i)=>X.A.slots[i]==='GK');if(gk)st_(gk.id).sv++}say(`🧤 ${mine?'حارس المنافس':'حارسك'} يتصدى لتسديدة ${sc.n}`,'sv',!mine)}
   else say(`${sc.n} يسدد ${pk(['فوق العارضة','بعيد عن المرمى','في القائم'])}`)}
- if(Math.random()<.008){const mine=Math.random()<.5,k=pickScorer(mine?X.A:X.B);if(Math.random()<.78){mine?X.ga++:X.gb++;if(mine)st_(k.id).g++;X.goals.push({m:X.min,n:k.n,my:mine});say('⚽ ركلة جزاء: '+k.n+' يسجل '+(mine?'لفريقك':'للمنافس'),'g',mine)}else say('🧤 ضاعت ركلة جزاء لـ'+k.n,'pm',mine)}
+ if(Math.random()<.008){const mine=Math.random()<.5,k=pickScorer(mine?X.A:X.B);if(Math.random()<.78){mine?X.ga++:X.gb++;if(mine)st_(k.id).g++;X.goals.push({m:X.min,n:k.n,my:mine});if(mine)cheer();else oppGoal();say('⚽ ركلة جزاء: '+k.n+' يسجل '+(mine?'لفريقك':'للمنافس'),'g',mine)}else say('🧤 ضاعت ركلة جزاء لـ'+k.n,'pm',mine)}
  if(Math.random()<.012){const mine=Math.random()<.5,side=mine?X.A:X.B,i=rnd(11),p=side.pl[i];
   if(!p.red){if(Math.random()<.08)card(side,i,mine,true);else{X.yc[p.id]=(X.yc[p.id]||0)+1;if(X.yc[p.id]>=2)card(side,i,mine,true);else{if(mine)st_(p.id).yc++;say(`🟨 إنذار لـ ${p.n}`,'yc',mine)}}}}
  if(Math.random()<.07){const mine=Math.random()<.5,k=pickScorer(mine?X.A:X.B);say(`🚩 تسلل على ${k.n}`,'off',mine)}
@@ -701,6 +701,7 @@ function halfTime(){X.half=true;X.paused=true;openM(`<b>⏸ بين الشوطي�
  <button class="main" data-ht="fire">🔥 حمّسهم (+4% قوة)</button><button data-ht="calm" style="width:100%;margin-top:6px">🧘 هدّيهم (يتعبوا أقل)</button><button data-ht="wall" style="width:100%;margin-top:6px">🧱 اقفلوا الملعب (دفاع)</button>`,
  e=>{const b=e.target.closest('[data-ht]');if(!b)return;const k=b.dataset.ht;if(k==='fire')X.bonus+=.04;if(k==='calm')X.calm=1;if(k==='wall'){X.tac='def';[...$('tac').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='def'))}X.paused=false;closeM()})}
 let actx=null;
+function oppGoal(){if(!S.sound||X.skip)return;initAudio();crowd(X.o&&X.o.n)}
 function cheer(){if(!S.sound||X.skip)return;initAudio();crowd(me().n);if(navigator.vibrate)navigator.vibrate(180)}
 function shareText(t){if(navigator.share)navigator.share({text:t,url:location.href}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('اتنسخت النتيجة'),()=>toast(t));else toast(t)}
 function extraHTML(){let streak=0,best=0,big=null,run=0;S.h.forEach((h,i)=>{if(h.res!=='خسارة'&&i===streak)streak++;run=h.res==='فوز'?run+1:0;best=Math.max(best,run);if(h.gf>h.ga&&(!big||h.gf-h.ga>big.gf-big.ga))big=h});
@@ -722,7 +723,7 @@ const sim=(a,b)=>[po(1.3*Math.exp((a-b)/22)),po(1.3*Math.exp((b-a)/22))];
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const pic=(u,s)=>u.ph&&/^data:image\//.test(u.ph)?`<img src="${u.ph}" width="${s}" height="${s}" alt="" style="border-radius:50%;object-fit:cover;flex:none">`:av({n:u.n||'?'},'#555',s);
 const lineH=xi=>{xi=Object.values(xi||{});if(!xi.length)return'<p>لسه ما حدّثش تشكيلته.</p>';return`<div class="lu">${['ATT','MID','DEF','GK'].map(k=>`<div>${xi.filter(p=>p.pos===k).map(p=>`<span class="lp">${av({n:p.n,img:/^https:/.test(p.img||'')?p.img:''},'#555',44)}<b>${esc(short(p.n))}</b><i>${+p.r||''}</i></span>`).join('')}</div>`).join('')}</div>`};
-const thead=u=>`<div class="pl">${pic(u,48)}<div style="flex:1;min-width:0"><b>${esc(u.tn||u.club||'فريق')}</b><small>الكابتن ${esc(u.n)} · ${esc(u.st)} · قوة ${+u.ovr||'-'}</small></div></div>`;
+const thead=u=>`<div class="pl">${pic(u,48)}${clubOf(u)?crest(clubOf(u),30):''}<div style="flex:1;min-width:0"><b>${esc(u.tn||u.club||'فريق')}</b><small>الكابتن ${esc(u.n)} · ${esc(u.st)} · قوة ${+u.ovr||'-'}</small></div></div>`;
 const tcard=(id,u)=>`<div class="card">${thead(u)}<div class="row" style="margin-top:6px"><button data-v="${esc(id)}">👁️ التشكيلة</button>${id===UID?'<button disabled>ده فريقك</button>':`<button class="on" data-c="${esc(id)}">⚔️ تحدّى</button>`}</div><div id="v-${esc(id)}"></div></div>`;
 const shareH=(link,txt)=>`<div class="card"><b>ابعت اللينك لصاحبك:</b><a class="lnk" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt+'\n'+link)}" style="margin-top:6px">📲 ابعت على واتساب</a><button class="dark" style="width:100%;margin-top:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(link)}');toast('اتنسخ ✅')">📋 انسخ اللينك</button></div>`;
 const champH=c=>`<div class="card gold pl">${pic(c,64)}<div><b>🏆 بطل ${c.k==='l'?'الدوري':'الكأس'}: ${esc(c.tname)}</b><br><b style="font-size:18px">${esc(c.n)}</b><br><small style="color:#1b2420">فريق ${esc(c.tn||'-')} · ${esc(c.st)}</small></div></div>`;
@@ -828,9 +829,11 @@ async function liveCreate(meta,a,b){const id='l'+Date.now().toString(36)+rnd(1e4
 function liveStop(){if(!LV)return;clearInterval(LV.t1);clearInterval(LV.t2);fj('live/'+LV.id+'/v/'+UID,'DELETE');LV=null}
 function addLog(t){if(!LV)return;LV.log.unshift(t);LV.log=LV.log.slice(0,9);const e=$('lvl');if(e)e.innerHTML=LV.log.map(x=>`<div>${x}</div>`).join('')}
 function fly(e){const f=$('lvf');if(!f)return;const i=document.createElement('i');i.textContent=e;i.style.left=(5+rnd(88))+'%';f.appendChild(i);setTimeout(()=>i.remove(),3100)}
+function clubOf(x){if(!x)return null;const m=typeof me==='function'?me():null;if(x.u&&x.u===UID&&m)return m;if(!x.club)return null;const k=[...((S&&S.clubs)||[]),...(LGc||[])].find(c=>c.n===x.club);return k||{n:x.club,c1:'#3a4640',c2:'#f3c20f'}}
+function lvSide(x,nm){const c=clubOf(x);return `<div>${pic(x,40)}<span>${nm(x)}</span>${c?`<div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px">${crest(c,22)}<small>${esc(c.n)}</small></div>`:''}</div>`}
 async function liveOpen(id){const L=await fj('live/'+id);if(!L)return toast('الماتش ده خلص أو مش موجود');liveStop();initAudio();
  L.ev=liveGen(L.seed,L.A,L.B,L.tc,L.sb);LV={sd:L.A.u===UID?0:L.B.u===UID?1:-1,L,id,seen:0,log:[],vs:{},rx:{},sc:[0,0],t1:0,t2:0};const nm=x=>esc(x.tn||x.club||x.n);show('s-live');
- $('s-live').innerHTML=`<button id="lvx">⬅️ خروج</button><div class="score" style="margin-top:8px"><div>${pic(L.A,40)}<span>${nm(L.A)}</span></div><div><b id="lvc" style="font-size:20px">0'</b><br><b id="lvs" style="font-size:34px">0 - 0</b></div><div>${pic(L.B,40)}<span>${nm(L.B)}</span></div></div><div class="card" id="lvv">...</div>${LV.sd>=0?LVP:''}<div class="card log" id="lvl"></div><div class="row" id="lvr">${['👏','🔥','😱','😂','💪','🇪🇬'].map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><div class="row" style="margin-top:6px"><input id="lvm" maxlength="40" placeholder="اكتب تعليق للجمهور"><button id="lvg" style="flex:0 0 auto">ابعت</button></div><div id="lvf" class="fl"></div>`;
+ $('s-live').innerHTML=`<button id="lvx">⬅️ خروج</button><div class="score" style="margin-top:8px">${lvSide(L.A,nm)}<div><b id="lvc" style="font-size:20px">0'</b><br><b id="lvs" style="font-size:34px">0 - 0</b></div>${lvSide(L.B,nm)}</div><div class="card" id="lvv">...</div>${LV.sd>=0?LVP:''}<div class="card log" id="lvl"></div><div class="row" id="lvr">${['👏','🔥','😱','😂','💪','🇪🇬'].map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><div class="row" style="margin-top:6px"><input id="lvm" maxlength="40" placeholder="اكتب تعليق للجمهور"><button id="lvg" style="flex:0 0 auto">ابعت</button></div><div id="lvf" class="fl"></div>`;
  $('lvx').onclick=()=>{liveStop();tab='hw';hub()};livePanel();
  $('lvr').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;fly(b.dataset.e);fj('live/'+id+'/rx/'+UID,'PUT',{e:b.dataset.e,n:S.cap.n,k:Date.now()})};
  $('lvg').onclick=()=>{const m=clean($('lvm').value).trim();if(!m)return;$('lvm').value='';addLog('💬 أنا: '+esc(m));fj('live/'+id+'/rx/'+UID,'PUT',{m,n:S.cap.n,k:Date.now()})};
