@@ -62,7 +62,7 @@ details{background:var(--card);border-radius:10px;padding:8px 12px;margin:6px 0}
 .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin:4px 0;border:2px solid var(--line)}.opt.cur{border-color:var(--sign)}
 .opt span{min-width:0;flex:1}.opt b,.opt small{display:block}
 #toast{display:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;max-width:90%;text-align:center;font-weight:700}
-</style>
+.wal{display:flex;flex-direction:column;gap:3px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;min-width:96px}.cw{position:relative;display:inline-block;flex:none}.cw svg,.cw img{position:absolute;inset:0;width:100%;height:100%}.cw img{object-fit:contain}.score .cw{display:block;margin:0 auto 2px}</style>
 </head>
 <body>
 <main>
@@ -73,16 +73,12 @@ details{background:var(--card);border-radius:10px;padding:8px 12px;margin:6px 0}
   <h2>شارعك</h2><input id="st" list="stl" maxlength="30" placeholder="اكتب أو اختار" autocomplete="off"><datalist id="stl"></datalist>
   <h2>اسم مميز لفريقك (اختياري)</h2><input id="tn" maxlength="22" autocomplete="off">
   <h2>صورتك (اختياري)</h2><input id="ph" type="file" accept="image/*">
-  <h2>الدوري</h2>
-  <select id="rg"><option value="eg">الدوري المصري</option><option value="sa">الدوري السعودي</option><option value="eu">دوريات أوروبا</option></select>
-  <select id="lg2" hidden style="margin-top:6px"><option value="Spanish La Liga">الإسباني</option><option value="Italian Serie A">الإيطالي</option><option value="English Premier League">الإنجليزي</option><option value="German Bundesliga">الألماني</option><option value="French Ligue 1">الفرنسي</option></select>
-  <button class="dark" id="ld" style="width:100%;margin-top:8px">حمّل أندية الدوري</button>
-  <div id="rmsg"></div><div class="grid" id="clubs" style="margin-top:8px"></div>
+  <h2>الدوري</h2><select id="rg"><option value="eg">الدوري المصري</option><option value="sa">الدوري السعودي</option><option value="en">الدوري الإنجليزي</option><option value="es">الدوري الإسباني</option><option value="it">الدوري الإيطالي</option><option value="de">الدوري الألماني</option><option value="fr">الدوري الفرنسي</option></select><h2>اختار ناديك</h2><div class="grid" id="clubs" style="margin-top:8px"></div>
   <button class="main" id="go" style="margin-top:14px" disabled>ابدأ الموسم</button>
 </section>
 
 <section id="s-hub" class="screen">
-  <div class="top"><div class="cap" id="capCard"></div><button class="dark" id="coins"></button></div>
+  <div class="top"><div class="cap" id="capCard"></div><div class="wal" id="coins"></div></div>
   <div class="tabs"><button data-t="lg" class="on">الدوري</button><button data-t="sq">التشكيلة</button><button data-t="mk">السوق</button><button data-t="mn">الأرباح</button><button data-t="hs">السجل</button></div>
   <div id="note"></div><div id="body"></div>
 </section>
@@ -123,20 +119,100 @@ function demoClubs(){return Array.from({length:8},(_,i)=>{const c={id:'d'+i,tid:
  c.players=[];const g=['محمود','أحمد','كريم','يوسف','عمرو','سيف','حسن'],l=['السيد','حمدي','فتحي','نبيل','البدري'];
  pad(c,c.players);c.players.forEach(p=>{p.n=pk(g)+' '+pk(l)});return c})}
 
+/* ===== قاعدة بيانات جاهزة جوه الملف (تقييمات وأسماء تقديرية) ===== */
+const LG={eg:'الدوري المصري',sa:'الدوري السعودي',en:'الدوري الإنجليزي',es:'الدوري الإسباني',it:'الدوري الإيطالي',de:'الدوري الألماني',fr:'الدوري الفرنسي'},PM={G:'GK',D:'DEF',M:'MID',A:'ATT'};
+const DB=`eg|الأهلي|70|#c8102e|#fff|Mohamed El Shenawy:G:75:Egypt;Mostafa Shobeir:G:67:Egypt;Mohamed Hany:D:72:Egypt;Yasser Ibrahim:D:70:Egypt;Ramy Rabia:D:73:Egypt;Ali Maaloul:D:71:Tunisia;Mohamed Abdelmonem:D:74:Egypt;Emam Ashour:M:77:Egypt;Marwan Attia:M:73:Egypt;Hussein El Shahat:M:74:Egypt;Aliou Dieng:M:75:Mali;Mohamed Afsha:M:72:Egypt;Trezeguet:A:77:Egypt;Wessam Abou Ali:A:76:Egypt;Percy Tau:A:73:South Africa;Ahmed Koka:A:72:Egypt
+eg|الزمالك|68|#f2f2f2|#c8102e|Mohamed Awad:G:72:Egypt;Mohamed Sobhi:G:70:Egypt;Mahmoud Hamdy El Wensh:D:73:Egypt;Ahmed Fatouh:D:73:Egypt;Hamza Mathlouthi:D:71:Tunisia;Omar Gaber:D:70:Egypt;Hossam Abdelmaguid:D:70:Egypt;Mohamed Shehata:M:73:Egypt;Abdallah El Said:M:73:Egypt;Ahmed Hamdy:M:70:Egypt;Nasser Mansi:A:72:Egypt;Ahmed Sayed Zizo:A:75:Egypt;Mostafa Shalaby:A:73:Egypt
+eg|بيراميدز|69|#7ec8e3|#0b2a4a|Ahmed El Shenawy:G:74:Egypt;Ibrahim Adel:A:73:Egypt;Mostafa Fathy:A:73:Egypt;Fiston Mayele:A:78:DR Congo;Ramadan Sobhi:A:75:Egypt
+eg|المصري|62|#0a7d3b|#fff|
+eg|سيراميكا|62|#f5a623|#222|
+eg|بتروجت|61|#d2691e|#fff|
+eg|الإسماعيلي|61|#ffd400|#222|
+eg|سموحة|61|#1b4fa0|#fff|
+sa|الهلال|80|#0057b8|#fff|Yassine Bounou:G:84:Morocco;Mohammed Al-Rubaie:G:70:Saudi Arabia;Kalidou Koulibaly:D:80:Senegal;Theo Hernandez:D:84:France;Joao Cancelo:D:83:Portugal;Ali Al-Bulayhi:D:77:Saudi Arabia;Hassan Tambakti:D:76:Saudi Arabia;Ruben Neves:M:83:Portugal;Sergej Milinkovic-Savic:M:83:Serbia;Mohamed Kanno:M:78:Saudi Arabia;Salem Al-Dawsari:M:82:Saudi Arabia;Malcom:A:80:Brazil;Marcos Leonardo:A:80:Brazil;Aleksandar Mitrovic:A:80:Serbia
+sa|النصر|79|#f5d000|#0b2a6b|Bento:G:80:Brazil;Nawaf Al-Aqidi:G:70:Saudi Arabia;Aymeric Laporte:D:82:Spain;Inigo Martinez:D:80:Spain;Mohamed Simakan:D:78:France;Abdulelah Al-Amri:D:74:Saudi Arabia;Nawaf Boushal:D:72:Saudi Arabia;Marcelo Brozovic:M:80:Croatia;Otavio:M:79:Portugal;Ayman Yahya:M:72:Saudi Arabia;Kingsley Coman:A:83:France;Sadio Mane:A:82:Senegal;Joao Felix:A:82:Portugal;Cristiano Ronaldo:A:86:Portugal;Abdulrahman Ghareeb:A:74:Saudi Arabia
+sa|الاتحاد|77|#f7d200|#111|Predrag Rajkovic:G:78:Serbia;Danilo Pereira:D:79:Portugal;Mario Mitaj:D:75:Albania;Hamed Al-Ghamdi:D:70:Saudi Arabia;Ahmed Sharahili:D:72:Saudi Arabia;N'Golo Kante:M:82:France;Fabinho:M:80:Brazil;Houssem Aouar:M:77:Algeria;Karim Benzema:A:84:France;Moussa Diaby:A:80:France;Steven Bergwijn:A:80:Netherlands;Romarinho:A:77:Brazil
+sa|الأهلي السعودي|74|#0b7a3b|#fff|
+sa|الشباب|71|#f5f5f5|#222|
+sa|الاتفاق|70|#1a8f3c|#fff|
+sa|الفتح|68|#2a62c9|#fff|
+sa|التعاون|68|#e8a400|#222|
+en|مانشستر سيتي|85|#6cabdd|#fff|Gianluigi Donnarumma:G:88:Italy;James Trafford:G:78:England;Josko Gvardiol:D:85:Croatia;Ruben Dias:D:85:Portugal;Nathan Ake:D:82:Netherlands;Rico Lewis:D:78:England;Abdukodir Khusanov:D:78:Uzbekistan;Rodri:M:89:Spain;Bernardo Silva:M:86:Portugal;Tijjani Reijnders:M:83:Netherlands;Nico Gonzalez:M:80:Spain;Phil Foden:A:86:England;Erling Haaland:A:91:Norway;Jeremy Doku:A:83:Belgium;Savinho:A:81:Brazil;Omar Marmoush:A:83:Egypt;Rayan Cherki:A:82:France
+en|ليفربول|84|#c8102e|#fff|Giorgi Mamardashvili:G:82:Georgia;Alisson:G:86:Brazil;Virgil van Dijk:D:87:Netherlands;Ibrahima Konate:D:83:France;Andy Robertson:D:80:Scotland;Milos Kerkez:D:78:Hungary;Jeremie Frimpong:D:80:Netherlands;Alexis Mac Allister:M:85:Argentina;Ryan Gravenberch:M:84:Netherlands;Dominik Szoboszlai:M:84:Hungary;Florian Wirtz:M:85:Germany;Mohamed Salah:A:89:Egypt;Alexander Isak:A:86:Sweden;Hugo Ekitike:A:83:France;Cody Gakpo:A:83:Netherlands
+en|أرسنال|85|#ef0107|#fff|David Raya:G:85:Spain;Kepa Arrizabalaga:G:76:Spain;William Saliba:D:88:France;Gabriel Magalhaes:D:87:Brazil;Ben White:D:83:England;Riccardo Calafiori:D:83:Italy;Jurrien Timber:D:83:Netherlands;Declan Rice:M:87:England;Martin Odegaard:M:87:Norway;Martin Zubimendi:M:84:Spain;Mikel Merino:M:80:Spain;Bukayo Saka:A:87:England;Viktor Gyokeres:A:85:Sweden;Gabriel Martinelli:A:83:Brazil;Kai Havertz:A:83:Germany;Leandro Trossard:A:79:Belgium
+en|مانشستر يونايتد|79|#da291c|#fff|Senne Lammens:G:76:Belgium;Altay Bayindir:G:73:Turkey;Lisandro Martinez:D:82:Argentina;Matthijs de Ligt:D:80:Netherlands;Diogo Dalot:D:79:Portugal;Luke Shaw:D:78:England;Harry Maguire:D:78:England;Casemiro:M:80:Brazil;Manuel Ugarte:M:79:Uruguay;Kobbie Mainoo:M:79:England;Bruno Fernandes:M:86:Portugal;Bryan Mbeumo:A:83:Cameroon;Matheus Cunha:A:82:Brazil;Benjamin Sesko:A:82:Slovenia;Joshua Zirkzee:A:76:Netherlands
+en|تشيلسي|80|#034694|#fff|
+en|توتنهام|77|#f5f5f5|#132257|
+en|نيوكاسل|77|#222|#fff|
+en|أستون فيلا|76|#7a003c|#95bfe5|
+es|ريال مدريد|86|#f2f2f2|#00529f|Thibaut Courtois:G:88:Belgium;Andriy Lunin:G:78:Ukraine;Antonio Rudiger:D:85:Germany;Eder Militao:D:84:Brazil;Trent Alexander-Arnold:D:86:England;Dean Huijsen:D:80:Spain;Alvaro Carreras:D:78:Spain;Federico Valverde:M:87:Uruguay;Aurelien Tchouameni:M:85:France;Jude Bellingham:M:89:England;Eduardo Camavinga:M:83:France;Arda Guler:M:83:Turkey;Kylian Mbappe:A:91:France;Vinicius Junior:A:89:Brazil;Rodrygo:A:84:Brazil;Franco Mastantuono:A:80:Argentina
+es|برشلونة|85|#a50044|#004d98|Joan Garcia:G:83:Spain;Wojciech Szczesny:G:80:Poland;Pau Cubarsi:D:85:Spain;Jules Kounde:D:85:France;Ronald Araujo:D:84:Uruguay;Alejandro Balde:D:83:Spain;Eric Garcia:D:78:Spain;Pedri:M:87:Spain;Frenkie de Jong:M:85:Netherlands;Dani Olmo:M:84:Spain;Gavi:M:82:Spain;Fermin Lopez:M:82:Spain;Lamine Yamal:A:90:Spain;Raphinha:A:88:Brazil;Robert Lewandowski:A:84:Poland;Marcus Rashford:A:82:England;Ferran Torres:A:79:Spain
+es|أتلتيكو مدريد|79|#cb3524|#fff|
+es|إشبيلية|72|#f5f5f5|#d4001f|
+es|فالنسيا|72|#f5f5f5|#222|
+es|فياريال|74|#f8e400|#0b5ea8|
+es|ريال بيتيس|73|#0bb363|#fff|
+es|أتلتيك بلباو|74|#ee2523|#fff|
+it|إنتر|83|#0068a8|#111|Yann Sommer:G:82:Switzerland;Josep Martinez:G:75:Spain;Alessandro Bastoni:D:86:Italy;Francesco Acerbi:D:80:Italy;Benjamin Pavard:D:80:France;Denzel Dumfries:D:82:Netherlands;Federico Dimarco:D:83:Italy;Nicolo Barella:M:86:Italy;Hakan Calhanoglu:M:86:Turkey;Henrikh Mkhitaryan:M:80:Armenia;Piotr Zielinski:M:80:Poland;Lautaro Martinez:A:88:Argentina;Marcus Thuram:A:84:France;Ange-Yoan Bonny:A:76:France
+it|يوفنتوس|78|#222|#f5f5f5|
+it|ميلان|78|#fb090b|#111|
+it|نابولي|79|#12a0d7|#fff|
+it|روما|76|#8e1f2f|#f0bc42|
+it|لاتسيو|74|#87d8f7|#fff|
+it|أتالانتا|77|#1e71b8|#111|
+it|فيورنتينا|72|#5a2d82|#fff|
+de|بايرن ميونخ|86|#dc052d|#fff|Manuel Neuer:G:84:Germany;Jonas Urbig:G:74:Germany;Dayot Upamecano:D:83:France;Kim Min-jae:D:83:South Korea;Alphonso Davies:D:82:Canada;Josip Stanisic:D:80:Croatia;Konrad Laimer:D:80:Austria;Joshua Kimmich:M:87:Germany;Leon Goretzka:M:82:Germany;Aleksandar Pavlovic:M:81:Germany;Jamal Musiala:M:88:Germany;Michael Olise:A:87:France;Harry Kane:A:90:England;Luis Diaz:A:86:Colombia;Serge Gnabry:A:82:Germany;Nicolas Jackson:A:78:Senegal
+de|دورتموند|79|#fde100|#111|
+de|ليفركوزن|79|#e32221|#111|
+de|لايبزيغ|77|#dd0741|#fff|
+de|آينتراخت|75|#e1000f|#111|
+de|شتوتغارت|74|#e32219|#fff|
+de|فولفسبورغ|70|#65b32e|#fff|
+de|فرايبورغ|71|#d2001f|#fff|
+fr|باريس سان جيرمان|85|#004170|#da291c|Matvey Safonov:G:80:Russia;Lucas Chevalier:G:79:France;Achraf Hakimi:D:87:Morocco;Marquinhos:D:86:Brazil;Willian Pacho:D:83:Ecuador;Nuno Mendes:D:87:Portugal;Lucas Hernandez:D:80:France;Vitinha:M:87:Portugal;Joao Neves:M:85:Portugal;Fabian Ruiz:M:84:Spain;Warren Zaire-Emery:M:82:France;Ousmane Dembele:A:89:France;Khvicha Kvaratskhelia:A:87:Georgia;Desire Doue:A:86:France;Bradley Barcola:A:83:France;Goncalo Ramos:A:80:Portugal
+fr|مارسيليا|76|#2faee0|#fff|
+fr|موناكو|75|#e51b22|#fff|
+fr|ليون|74|#f5f5f5|#1e3a8a|
+fr|ليل|74|#e01e13|#fff|
+fr|نيس|72|#111|#d00|
+fr|لانس|72|#f9d71c|#d00|
+fr|رين|72|#d00|#111|
+xx|نجوم|80|#555|#fff|Lionel Messi:A:87:Argentina;Neymar:A:80:Brazil;Kevin De Bruyne:M:85:Belgium;Luka Modric:M:84:Croatia;Son Heung-min:A:83:South Korea;Riyad Mahrez:A:81:Algeria;Victor Osimhen:A:83:Nigeria;Mohamed Elneny:M:70:Egypt;Hakim Ziyech:A:76:Morocco;Dusan Vlahovic:A:80:Serbia`.split('\n');
+function mkClub(l){const[lg,n,b,c1,c2,pl]=l.split('|'),c={id:'c'+hs(n),lg,n,logo:'',c1,c2,base:+b,players:[]};
+ (pl||'').split(';').filter(Boolean).forEach(s=>{const[nm,ps,r,nat]=s.split(':');c.players.push({id:'b'+hs(nm),n:nm,pos:PM[ps],r:+r,nat})});if(lg!=='xx')pad(c,c.players);return c}
+/* صور حقيقية: بتتجاب من TheSportsDB لما في إنترنت وبتتخزن في الجهاز */
+let PH={};try{PH=JSON.parse(localStorage.getItem('captain-ph'))||{}}catch(e){}
+const Q=[],tried=new Set();let busy=0;
+function hydrate(){document.querySelectorAll('.cw[data-cn]').forEach(el=>{if(el.querySelector('img'))return;const n=decodeURIComponent(el.dataset.cn),u=CH[n];
+ if(u&&u!=='-')el.insertAdjacentHTML('beforeend',IMG(u));else if(!u&&EN[n]&&!tried.has('c:'+n)&&!Q.includes('c:'+n))Q.unshift('c:'+n)});
+ document.querySelectorAll('.avw[data-pn]').forEach(el=>{if(el.querySelector('img'))return;const n=decodeURIComponent(el.dataset.pn),u=PH[n];
+ if(u&&u!=='-')el.insertAdjacentHTML('beforeend',`<img src="${u}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
+ else if(!u&&!tried.has(n)&&!/[\u0600-\u06ff]/.test(n)&&!Q.includes(n))Q.push(n)});pump()}
+async function pump(){if(busy||!Q.length)return;busy=1;const k=Q.shift();tried.add(k);
+ try{if(k.startsWith('c:')){const n=k.slice(2),j=await api('searchteams.php?t='+encodeURIComponent(EN[n])),t=(j.teams||[]).find(x=>x.strBadge||x.strTeamBadge);CH[n]=t?(t.strBadge||t.strTeamBadge):'-';localStorage.setItem('captain-ch',JSON.stringify(CH))}
+ else{const j=await api('searchplayers.php?p='+encodeURIComponent(k)),r=(j.player||[]).find(x=>x.strCutout||x.strThumb);PH[k]=r?(r.strCutout||r.strThumb):'-';localStorage.setItem('captain-ph',JSON.stringify(PH))}}catch(e){}
+ hydrate();setTimeout(()=>{busy=0;pump()},2200)}
+new MutationObserver(()=>{clearTimeout(hydrate.t);hydrate.t=setTimeout(hydrate,200)}).observe(document.body,{childList:true,subtree:true});
+
 /* ===== رسم ===== */
-function crest(c,s=40){if(c.logo)return`<img src="${c.logo}" width="${s}" height="${s}" alt="" style="object-fit:contain" onerror="this.style.display='none'">`;
- return`<svg viewBox="0 0 40 46" width="${s}" height="${s*1.1}"><path d="M4 4h32v22c0 10-8 16-16 20C12 42 4 36 4 26z" fill="${c.c1}" stroke="${c.c2}" stroke-width="3"/><text x="20" y="29" text-anchor="middle" font-size="18" font-weight="800" fill="${c.c2}">${[...c.n][0]}</text></svg>`}
-function av(p,c1,s=40){const h=hs(p.n),sk=['#f1c9a5','#d9a07a','#a9714b','#7a4a2e'][h%4],hr=['#1b1b1b','#3b2a1a','#6b4a2b','#c9a227'][(h>>3)%4];
+const EN={'الأهلي':'Al Ahly','الزمالك':'Zamalek','بيراميدز':'Pyramids','المصري':'Al Masry','سيراميكا':'Ceramica Cleopatra','بتروجت':'Petrojet','الإسماعيلي':'Ismaily','سموحة':'Smouha','الهلال':'Al Hilal','النصر':'Al Nassr','الاتحاد':'Al Ittihad','الأهلي السعودي':'Al-Ahli Jeddah','الشباب':'Al Shabab','الاتفاق':'Al Ettifaq','الفتح':'Al Fateh','التعاون':'Al Taawoun','مانشستر سيتي':'Manchester City','ليفربول':'Liverpool','أرسنال':'Arsenal','مانشستر يونايتد':'Manchester United','تشيلسي':'Chelsea','توتنهام':'Tottenham Hotspur','نيوكاسل':'Newcastle United','أستون فيلا':'Aston Villa','ريال مدريد':'Real Madrid','برشلونة':'Barcelona','أتلتيكو مدريد':'Atletico Madrid','إشبيلية':'Sevilla','فالنسيا':'Valencia','فياريال':'Villarreal','ريال بيتيس':'Real Betis','أتلتيك بلباو':'Athletic Bilbao','إنتر':'Inter Milan','يوفنتوس':'Juventus','ميلان':'AC Milan','نابولي':'Napoli','روما':'AS Roma','لاتسيو':'Lazio','أتالانتا':'Atalanta','فيورنتينا':'Fiorentina','بايرن ميونخ':'Bayern Munich','دورتموند':'Borussia Dortmund','ليفركوزن':'Bayer Leverkusen','لايبزيغ':'RB Leipzig','آينتراخت':'Eintracht Frankfurt','شتوتغارت':'VfB Stuttgart','فولفسبورغ':'VfL Wolfsburg','فرايبورغ':'SC Freiburg','باريس سان جيرمان':'Paris Saint-Germain','مارسيليا':'Marseille','موناكو':'Monaco','ليون':'Lyon','ليل':'Lille','نيس':'Nice','لانس':'Lens','رين':'Rennes'};
+let CH={};try{CH=JSON.parse(localStorage.getItem('captain-ch'))||{}}catch(e){}
+const IMG=u=>`<img src="${u}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'">`;
+function crest(c,s=40){const u=c.logo||(CH[c.n]!=='-'&&CH[c.n]);
+ const svg=`<svg viewBox="0 0 40 46" width="${s}" height="${s*1.1}"><path d="M4 4h32v22c0 10-8 16-16 20C12 42 4 36 4 26z" fill="${c.c1}" stroke="${c.c2}" stroke-width="3"/><text x="20" y="29" text-anchor="middle" font-size="18" font-weight="800" fill="${c.c2}">${[...c.n][0]}</text></svg>`;
+ return `<span class="cw" data-cn="${encodeURIComponent(c.n)}" style="width:${s}px;height:${s*1.1}px">${svg}${u?IMG(u):''}</span>`}
+
+function av(p,c1,s=40){const h=hs(p.n),sk=['#f1c9a5','#d9a07a','#a9714b','#7a4a2e'][h%4],hr=['#1b1b1b','#3b2a1a','#6b4a2b','#c9a227'][(h>>3)%4],u=p.img||(PH[p.n]!=='-'&&PH[p.n]);
  const svg=`<svg viewBox="0 0 40 40" width="${s}" height="${s}"><circle cx="20" cy="20" r="20" fill="#cfd8d3"/><path d="M6 40c0-9 6-13 14-13s14 4 14 13z" fill="${c1}" stroke="#0002"/><circle cx="20" cy="17" r="8" fill="${sk}"/><path d="M12 15c0-6 4-8 8-8s8 2 8 8c-3-3-13-3-16 0z" fill="${hr}"/></svg>`;
- return p.img?`<span class="avw" style="width:${s}px;height:${s}px">${svg}<img src="${p.img}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`:svg}
+ return `<span class="avw" data-pn="${encodeURIComponent(p.n)}" style="width:${s}px;height:${s}px">${svg}${u?`<img src="${u}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`}
 
 /* ===== الحالة ===== */
 let S=null,tab='lg',LGc=null,pickId=null;
-try{S=JSON.parse(localStorage.getItem('captain-v2'))}catch(e){}
-const save=()=>{try{localStorage.setItem('captain-v2',JSON.stringify(S))}catch(e){alert('الذاكرة ممتلئة: جرّب صورة أصغر')}};
+try{S=JSON.parse(localStorage.getItem('captain-v3'))}catch(e){}
+const save=()=>{try{localStorage.setItem('captain-v3',JSON.stringify(S))}catch(e){alert('الذاكرة ممتلئة: جرّب صورة أصغر')}};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const me=()=>S.clubs.find(c=>c.id===S.myId),cb=id=>S.clubs.find(c=>c.id===id);
-const price=p=>Math.round(Math.pow(Math.max(0,p.r-40),2)*1.5),capLv=()=>Math.min(10,1+Math.floor(S.ms.wins/3));
+const price=p=>Math.max(60,Math.round(Math.pow(Math.max(0,p.r-50),3)/8*(p.v||1))),capLv=()=>Math.min(10,1+Math.floor(S.ms.wins/3));
 const avail=p=>!(p.inj>0||p.sus>0);
 
 /* ===== التقييم والتوافق ===== */
@@ -159,7 +235,7 @@ function cs(c){if(c.players&&c.players.length>=11)return stats(bestXI(c.players,
 
 /* ===== التسجيل ===== */
 $('stl').innerHTML=STREETS.map(s=>`<option value="${s}">`).join('');
-$('rg').onchange=()=>{$('lg2').hidden=$('rg').value!=='eu'};
+
 let photo='';
 $('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
@@ -167,18 +243,14 @@ $('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRead
 function showClubs(){pickId=null;$('go').disabled=true;
  $('clubs').innerHTML=LGc.map(c=>`<button data-id="${c.id}">${crest(c,36)}<span>${c.n}</span></button>`).join('')}
 $('clubs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickId=b.dataset.id;$('go').disabled=false;[...$('clubs').children].forEach(x=>x.classList.toggle('on',x===b))};
-$('ld').onclick=async()=>{const name={eg:'Egyptian Premier League',sa:'Saudi Pro League'}[$('rg').value]||$('lg2').value;
- $('rmsg').innerHTML='<p>بحمّل الأندية...</p>';
- try{const j=await api('search_all_teams.php?l='+encodeURIComponent(name));if(!j.teams||!j.teams.length)throw 0;
-  LGc=j.teams.map(t=>({id:'t'+t.idTeam,tid:t.idTeam,n:t.strTeam,logo:t.strBadge||t.strTeamBadge||'',c1:colr(t.strColour1)||'hsl('+hs(t.strTeam)%360+',55%,40%)',c2:colr(t.strColour2)||'#ffffff',base:56+hs(t.strTeam)%16}));
-  S0={name};$('rmsg').innerHTML='';showClubs()}
- catch(e){$('rmsg').innerHTML='<div class="card"><p>مقدرتش أحمّل الدوري. غالباً الصفحة دي مش بتسمح بالاتصال بالإنترنت (زي المعاينة هنا) أو الخدمة مش شغالة. انشرها على Vercel وجرّب تاني، أو العب ببيانات تجريبية.</p><button class="dark" id="dm">بيانات تجريبية</button></div>';
-  $('dm').onclick=()=>{LGc=demoClubs();S0={name:'دوري تجريبي'};$('rmsg').innerHTML='';showClubs()}}};
 let S0=null;
+function pickLeague(){const code=$('rg').value;LGc=DB.filter(l=>l.startsWith(code+'|')).map(mkClub);S0={name:LG[code]};showClubs()}
+$('rg').onchange=pickLeague;pickLeague();
+
 $('go').onclick=async()=>{
  const cn=$('cn').value.trim(),st=$('st').value.trim();if(!cn||!st||!pickId){alert('اكتب اسمك وشارعك واختار ناديك');return}
  $('go').disabled=true;$('go').textContent='بجهّز اللاعيبة...';const mine=LGc.find(c=>c.id===pickId);await loadPlayers(mine);
- S={cap:{n:cn,st,photo},tn:$('tn').value.trim(),lg:S0.name,clubs:LGc,myId:pickId,fm:'4-3-3',lineup:[],coins:1000,last:Date.now(),stadium:1,daily:'',streak:0,
+ S={cap:{n:cn,st,photo},tn:$('tn').value.trim(),lg:S0.name,clubs:LGc,xc:mkClub(DB.find(l=>l.startsWith('xx|'))),myId:pickId,fm:'4-3-3',lineup:[],coins:3000,gems:5,mt:20,last:Date.now(),stadium:1,daily:'',streak:0,
   ms:{wins:0,goals:0,buys:0,trains:0},cl:{},mc:'',h:[]};
  autoFill();newSeason();save();hub();$('go').textContent='ابدأ الموسم';
 };
@@ -199,7 +271,7 @@ function income(){const m=Math.min(240,(Date.now()-S.last)/60000);return Math.fl
 function hub(note){show('s-hub');const c=me();if(tab!=='sq')selB=null;
  $('capCard').innerHTML=(S.cap.photo?`<img src="${S.cap.photo}" width="52" height="52" alt="">`:av({n:S.cap.n},c.c1,52))+
   `<div><b>الكابتن ${S.cap.n}</b><p>${c.n}${S.tn?' - '+S.tn:''} | ${S.cap.st}</p><small>مستوى الكابتن ${capLv()} (+${capLv()}% قوة)</small></div>`;
- $('coins').textContent=S.coins+' عملة';$('note').innerHTML=note?`<div class="msg">${note}</div>`:'';
+ S.gems=S.gems||0;S.mt=S.mt||0;$('coins').innerHTML=`<span>🪙 ${S.coins}</span><span>💎 ${S.gems}</span><span>⚡ ${S.mt}</span>`;$('note').innerHTML=note?`<div class="msg">${note}</div>`:'';
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist})[tab]()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;hub()}};
@@ -232,7 +304,7 @@ function pitchHTML(arr,sl,c1,o={}){
 function vSquad(){clr();fixLineup();save();const sl=F[S.fm],arr=myXI(),s=stats(arr,sl,capLv()/100),c=me(),inX=new Set(S.lineup),sp=selB&&c.players.find(p=>p.id===selB);
  const O='GK DEF MID ATT',bench=c.players.filter(p=>!inX.has(p.id)).sort((a,b)=>O.indexOf(a.pos)-O.indexOf(b.pos)||b.r-a.r);
  $('body').innerHTML=`<div class="card"><div class="top"><b>التشكيلة</b><select id="fm" style="width:120px">${Object.keys(F).map(f=>`<option ${f===S.fm?'selected':''}>${f}</option>`).join('')}</select></div>
- <p>القوة ${s.ovr} | التوافق ${s.chem}%</p><div class="bar"><i style="width:${s.chem}%"></i></div>
+ <p>القوة ${s.ovr} | التوافق ${s.chem}% | قيمة الفريق ${c.players.reduce((a,p)=>a+price(p),0)}</p><div class="bar"><i style="width:${s.chem}%"></i></div>
  <small>التوافق من لاعيبة بنفس الجنسية. الفورمة (↑↓) بتتغير حسب أدائك. المصاب أو الموقوف مش بيلعب. التبديل بين نفس المركز بس: حارس بحارس، مدافع بمدافع، وهكذا.</small></div>
  <p class="hint">${sp?'اختار مكان '+sp.n+' (المراكز المنوّرة):':'دوس على أي لاعب في الملعب عشان تبدله أو تدرّبه.'}</p>`+
  pitchHTML(arr,sl,c.c1,{okPos:sp&&sp.pos})+
@@ -247,45 +319,51 @@ function place(i,id){const sl=F[S.fm],pl=me().players,p=pl.find(x=>x.id===id);if
  const j=S.lineup.indexOf(id),old=S.lineup[i],op=pl.find(x=>x.id===old);
  if(j>-1&&j!==i&&op&&op.pos!==sl[j])return toast('التبديل ده هيحط لاعب في غير مركزه');
  if(j>-1&&j!==i)S.lineup[j]=old;S.lineup[i]=id;selB=null;sheetI=null;renderSheet();save();hub()}
-function train(id){const p=me().players.find(x=>x.id===id);if(!p)return;const k=Math.round((p.r-40)*18);
- if(S.coins<k)return toast('مفيش عملات كفاية للتدريب');S.coins-=k;p.r++;S.ms.trains++;save();toast(p.n+' بقى '+p.r);hub();renderSheet()}
+function train(id,mt){const p=me().players.find(x=>x.id===id);if(!p)return;const k=Math.round((p.r-40)*18);
+ if(mt){if(S.mt<10)return toast('محتاج 10 موتوشا');S.mt-=10}else{if(S.coins<k)return toast('مفيش كوينات كفاية للتدريب');S.coins-=k}p.r++;S.ms.trains++;save();toast(p.n+' بقى '+p.r);hub();renderSheet()}
 function renderSheet(){const sh=$('sheet');if(sheetI===null){sh.className='';sh.innerHTML='';return}
  sh.className='on';const pos=F[S.fm][sheetI],c=me(),cur=myXI()[sheetI],inX=new Set(S.lineup),list=c.players.filter(p=>p.pos===pos).sort((a,b)=>b.r-a.r);
  sh.innerHTML=`<div class="panel"><div class="top"><b>${PN[pos]}</b><button data-close>إغلاق</button></div>`+
- (cur?`<div class="card top"><div class="pl">${av(cur,c.c1,52)}<div><b>${cur.n}</b><small>القوة ${cur.r} | ${cur.nat}</small></div></div><button class="dark" data-tr="${cur.id}" ${cur.r<95?'':'disabled'}>درّب ${Math.round((cur.r-40)*18)}</button></div>`:'')+
+ (cur?`<div class="card top"><div class="pl">${av(cur,c.c1,52)}<div><b>${cur.n}</b><small>القوة ${cur.r} | ${cur.nat} | قيمته ${price(cur)} | ⚽${cur.g||0} | ${cur.ap||0} ماتش</small></div></div><button class="dark" data-tr="${cur.id}" ${cur.r<95?'':'disabled'}>درّب 🪙${Math.round((cur.r-40)*18)}</button><button data-trm="${cur.id}" ${cur.r<95?'':'disabled'}>⚡10</button></div>`:'')+
  `<h2>بدائل في نفس المركز بس</h2>`+list.map(p=>`<button class="opt ${cur&&p.id===cur.id?'cur':''}" data-pick="${p.id}" ${avail(p)?'':'disabled'}>${av(p,c.c1,40)}<span><b>${p.n}</b><small>${p.r}${p.form>0?' ↑':p.form<0?' ↓':''} - ${p.nat} - ${cur&&p.id===cur.id?'في المركز ده':inX.has(p.id)?'في التشكيلة (هيتبدل مكانه)':'على الدكة'}${avail(p)?'':' - غايب'}</small></span></button>`).join('')+'</div>'}
 $('sheet').onclick=e=>{const sh=$('sheet');if(e.target===sh||e.target.closest('[data-close]')){sheetI=null;return renderSheet()}
- const t=e.target.closest('[data-tr]'),b=e.target.closest('[data-pick]');if(t&&t.dataset.tr)train(t.dataset.tr);else if(b&&!b.disabled)place(sheetI,b.dataset.pick)};
-async function vMarket(){clr();const o=S.clubs.filter(c=>c.id!==S.myId);if(!S.mc)S.mc=o[0].id;const c=cb(S.mc),m=me();
- $('body').innerHTML=`<select id="mcs">${o.map(x=>`<option value="${x.id}" ${x.id===S.mc?'selected':''}>${x.n}</option>`).join('')}</select><div id="ml"><p>بحمّل...</p></div>`;
- $('mcs').onchange=e=>{S.mc=e.target.value;save();hub()};
- await loadPlayers(c);if(tab!=='mk')return;save();
- $('ml').innerHTML=c.players.slice().sort((a,b)=>b.r-a.r).slice(0,14).map(p=>`<div class="card top"><div class="pl">${av(p,c.c1)}<div><b>${p.n}</b><small>${PN[p.pos]} ${p.r} - ${p.nat}</small></div></div><button class="dark" data-b="${p.id}">${price(p)}</button></div>`).join('')+
- `<h2>لاعيبتك (البيع بـ 60% من السعر)</h2>`+m.players.map(p=>`<div class="card top"><div class="pl">${av(p,m.c1,34)}<div><b>${p.n}</b><small>${PN[p.pos]} ${p.r}</small></div></div><button data-s="${p.id}">بيع ${Math.round(price(p)*.6)}</button></div>`).join('');
+ const t=e.target.closest('[data-tr]'),b=e.target.closest('[data-pick]');const tm=e.target.closest('[data-trm]');if(tm&&tm.dataset.trm)return train(tm.dataset.trm,1);if(t&&t.dataset.tr)train(t.dataset.tr);else if(b&&!b.disabled)place(sheetI,b.dataset.pick)};
+let mq='',mp='',onl=[];
+const allP=()=>S.clubs.filter(c=>c.id!==S.myId).concat(S.xc).flatMap(c=>c.players.filter(p=>!/ناشئ/.test(p.n)).map(p=>({p,c})));
+function vMarket(){clr();const m=me();let cur=[];
+ $('body').innerHTML=`<div class="card"><input id="mq" placeholder="ابحث عن أي لاعب أو نادي..." value="${mq}"><div class="row" style="margin-top:6px"><select id="mpz"><option value="">كل المراكز</option>${Object.keys(PN).map(k=>`<option value="${k}" ${mp===k?'selected':''}>${PN[k]}</option>`).join('')}</select><button class="dark" id="mon">بحث أونلاين</button></div><small>السعر حسب القوة والأداء، واللي أداؤه عالي قيمته بتزيد. البحث الأونلاين بيجيب أي لاعب من أي دوري (تقييمه تقدير وعليه ~).</small></div><div id="ml"></div><h2>لاعيبتك (البيع بـ 60% من قيمة اللاعب)</h2><div id="mine"></div>`;
+ const draw=()=>{const q=mq.trim().toLowerCase();let a=allP().filter(x=>(!mp||x.p.pos===mp)&&(!q||x.p.n.toLowerCase().includes(q)||x.c.n.includes(q))).sort((x,y)=>y.p.r-x.p.r);
+  const have=new Set(m.players.map(p=>p.n));a=onl.filter(x=>!have.has(x.p.n)&&(!mp||x.p.pos===mp)).concat(a).slice(0,25);cur=a;
+  $('ml').innerHTML=a.map(({p,c})=>`<div class="card top"><div class="pl">${av(p,c.c1)}<div><b>${p.n}</b><small>${PN[p.pos]} ${p.r}${p.est?'~':''} - ${p.nat} - ${c.n}</small></div></div><button class="dark" data-b="${p.id}">🪙${price(p)}</button></div>`).join('')||'<p>مفيش نتايج. جرّب البحث الأونلاين.</p>'};
+ draw();
+ $('mine').innerHTML=m.players.slice().sort((a,b)=>b.r-a.r).map(p=>`<div class="card top"><div class="pl">${av(p,m.c1,34)}<div><b>${p.n}</b><small>${PN[p.pos]} ${p.r} - قيمته ${price(p)}${p.v>1.05?' ↑':p.v<.95?' ↓':''}</small></div></div><button data-s="${p.id}">بيع ${Math.round(price(p)*.6)}</button></div>`).join('');
+ $('mq').oninput=e=>{mq=e.target.value;draw()};$('mpz').onchange=e=>{mp=e.target.value;draw()};
+ $('mon').onclick=async()=>{const q=mq.trim();if(q.length<3)return toast('اكتب 3 حروف على الأقل');$('mon').textContent='...';
+  try{const j=await api('searchplayers.php?p='+encodeURIComponent(q));onl=(j.player||[]).map(p=>({pos:mapPos(p.strPosition),p}) ).filter(x=>x.pos).map(({pos,p})=>({p:{id:'o'+p.idPlayer,n:p.strPlayer,pos,r:56+hs(p.strPlayer)%18,nat:p.strNationality||'-',img:p.strCutout||p.strThumb||'',est:1},c:{n:p.strTeam||'-',c1:'#555',players:[]}}));if(!onl.length)toast('مفيش نتايج أونلاين')}
+  catch(e){toast('مفيش اتصال بالإنترنت')}$('mon').textContent='بحث أونلاين';draw()};
  $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.b){const p=c.players.find(x=>x.id===b.dataset.b);if(S.coins<price(p))return hub('مفيش عملات كفاية');
-   c.players=c.players.filter(x=>x!==p);S.coins-=price(p);m.players.push(p);S.ms.buys++;save();hub('اشتريت '+p.n)}
-  if(b.dataset.s){if(m.players.length<=14)return hub('لازم يفضل 14 لاعب على الأقل');const p=m.players.find(x=>x.id===b.dataset.s);if(m.players.filter(x=>x.pos===p.pos).length<=MINP[p.pos])return hub('لازم يفضل عندك '+MINP[p.pos]+' على الأقل في مركز '+PN[p.pos]);
-   S.coins+=Math.round(price(p)*.6);m.players=m.players.filter(x=>x!==p);autoFill();save();hub('بعت '+p.n)}}}
+  if(b.dataset.b){const x=cur.find(y=>y.p.id===b.dataset.b);if(!x)return;const{p,c}=x;if(S.coins<price(p))return toast('مفيش كوينات كفاية');S.coins-=price(p);c.players=c.players.filter(y=>y!==p);m.players.push(p);S.ms.buys++;save();toast('اشتريت '+p.n);hub()}
+  if(b.dataset.s){if(m.players.length<=14)return toast('لازم يفضل 14 لاعب على الأقل');const p=m.players.find(x=>x.id===b.dataset.s);if(m.players.filter(x=>x.pos===p.pos).length<=MINP[p.pos])return toast('لازم يفضل عندك '+MINP[p.pos]+' على الأقل في مركز '+PN[p.pos]);
+   S.coins+=Math.round(price(p)*.6);m.players=m.players.filter(x=>x!==p);autoFill();save();toast('بعت '+p.n);hub()}}}
 const MS=[{id:'w3',t:'اكسب 3 ماتشات',k:'wins',n:3,rw:300},{id:'g10',t:'سجّل 10 أهداف',k:'goals',n:10,rw:250},{id:'b2',t:'اشترِ 2 لاعيبة',k:'buys',n:2,rw:200},{id:'t3',t:'درّب 3 مرات',k:'trains',n:3,rw:150}];
-function vMoney(){clr();const inc=income(),today=new Date().toDateString(),can=S.daily!==today,up=400*S.stadium;
+function vMoney(){clr();const hurt=me().players.filter(p=>!avail(p)).map(p=>`<div class="card top"><div><b>${p.n}</b><p>${p.inj>0?'مصاب':'موقوف'}</p></div><button class="dark" data-h="${p.id}">علّجه 💎3</button></div>`).join(''),inc=income(),today=new Date().toDateString(),can=S.daily!==today,up=400*S.stadium;
  $('body').innerHTML=`<div class="card top"><div><b>الرعاة</b><p>${Math.round(3*(1+.5*(S.stadium-1)))} عملة كل دقيقة (لحد 4 ساعات)</p></div><button class="dark" id="cl">حصّل ${inc}</button></div>
  <div class="card top"><div><b>مكافأة يومية</b><p>أيام متتالية: ${S.streak}</p></div><button class="dark" id="dl" ${can?'':'disabled'}>${can?'خد '+(150+S.streak*30):'بكرة'}</button></div>
  <div class="card top"><div><b>الملعب مستوى ${S.stadium}</b><p>بيزوّد الرعاة 50% وإيراد الجمهور</p></div><button id="up">طوّر ${up}</button></div>
- <p>كمان: كل لاعب بيجيب فلوس حسب أداؤه في الماتش (جون، تمريرة، نضافة شباك، أفضل لاعب). التفاصيل في السجل.</p><h2>مهام</h2>`+
+ <div class="card top"><div><b>💎 حوّل جيمات</b><p>5 جيمات = 600 كوين</p></div><button class="dark" data-g="1">حوّل</button></div>${hurt}<p>الجيمات من الفوز وأفضل لاعب والمكافأة اليومية، والموتوشا ⚡ من كل ماتش وبتدرّب بيها لاعيبتك. كمان: كل لاعب بيجيب فلوس حسب أداؤه في الماتش (جون، تمريرة، نضافة شباك، أفضل لاعب). التفاصيل في السجل.</p><h2>مهام</h2>`+
  MS.map(m=>{const v=Math.min(m.n,S.ms[m.k]),done=v>=m.n,c=S.cl[m.id];return`<div class="card top"><div><b>${m.t}</b><div class="bar" style="width:140px"><i style="width:${v/m.n*100}%"></i></div></div><button class="dark" data-m="${m.id}" ${done&&!c?'':'disabled'}>${c?'تم':m.rw}</button></div>`}).join('');
  $('cl').onclick=()=>{S.coins+=inc;S.last=Date.now();save();hub('حصّلت '+inc+' عملة')};
- $('dl').onclick=()=>{const y=new Date(Date.now()-864e5).toDateString();S.streak=S.daily===y?S.streak+1:1;const g=150+S.streak*30;S.coins+=g;S.daily=today;save();hub('خدت '+g+' عملة')};
+ $('dl').onclick=()=>{const y=new Date(Date.now()-864e5).toDateString();S.streak=S.daily===y?S.streak+1:1;const g=150+S.streak*30;S.coins+=g;S.gems=(S.gems||0)+(S.streak>=3?2:1);S.daily=today;save();hub('خدت '+g+' عملة')};
  $('up').onclick=()=>{if(S.coins<up)return hub('محتاج '+up+' عملة');S.coins-=up;S.stadium++;save();hub('الملعب بقى مستوى '+S.stadium)};
- $('body').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=MS.find(x=>x.id===b.dataset.m);S.cl[m.id]=1;S.coins+=m.rw;save();hub('خدت '+m.rw+' عملة')}}
+ $('body').onclick=e=>{const h=e.target.closest('button[data-h]'),g=e.target.closest('button[data-g]');if(h){const p=me().players.find(x=>x.id===h.dataset.h);if(S.gems<3)return hub('محتاج 3 جيمات');S.gems-=3;p.inj=0;p.sus=0;save();return hub('اتعالج '+p.n)}if(g){if(S.gems<5)return hub('محتاج 5 جيمات');S.gems-=5;S.coins+=600;save();return hub('حوّلت 5 جيمات لـ 600 كوين')}const b=e.target.closest('button[data-m]');if(!b)return;const m=MS.find(x=>x.id===b.dataset.m);S.cl[m.id]=1;S.coins+=m.rw;save();hub('خدت '+m.rw+' عملة')}}
 function vHist(){clr();
- $('body').innerHTML=S.h.length?`<p>آخر ${S.h.length} ماتش (لحد 100). دوس على الماتش لتفاصيله.</p>`+S.h.map(h=>`<details><summary>${h.res} ${h.gf}-${h.ga} ضد ${h.opp} <small>(+${h.total})</small></summary>
+ $('body').innerHTML=(S.h.length?`<p>آخر ${S.h.length} ماتش (لحد 100). دوس على الماتش لتفاصيله.</p>`+S.h.map(h=>`<details><summary>${h.res} ${h.gf}-${h.ga} ضد ${h.opp} <small>(+${h.total})</small></summary>
   <p>${h.home?'على ملعبك':'خارج ملعبك'} | استحواذك ${h.pos}% | تسديدات ${h.sh[0]}-${h.sh[1]}</p>
   ${h.goals.length?`<b>الأهداف:</b><br>${h.goals.map(g=>`${g.m}' ${g.n} ${g.my?'':'(منافس)'}`).join('<br>')}`:''}
   <p><b>أفضل لاعب:</b> ${h.motm||'-'}</p>
   <b>اللاعيبة والأرباح:</b>${h.pl.map(p=>`<div class="top"><span>${p.n} <small>${p.r}${p.g?' ⚽'+p.g:''}${p.a?' 🅰'+p.a:''}</small></span><b>+${p.e}</b></div>`).join('')}
   <div class="top"><span>مكافأة الماتش</span><b>+${h.fee}</b></div><div class="top"><span>إيراد الجمهور</span><b>+${h.gate}</b></div>
-  <b>تحليل المدير الفني:</b>${h.rep.map(r=>`<p>${r}</p>`).join('')}</details>`).join(''):'<p>لسه ملعبتش أي ماتش.</p>'}
+  <b>تحليل المدير الفني:</b>${h.rep.map(r=>`<p>${r}</p>`).join('')}</details>`).join(''):'<p>لسه ملعبتش أي ماتش.</p>')+'<button class="dark" id="rs" style="width:100%;margin-top:12px">لعبة جديدة (بيمسح كل حاجة)</button>';const rb=$('rs');rb.onclick=()=>{if(rb.dataset.c){localStorage.removeItem('captain-v3');location.reload()}else{rb.dataset.c=1;rb.textContent='اضغط تاني للتأكيد'}}}
 
 /* ===== الماتش ===== */
 let X=null,timer=0;
@@ -344,12 +422,12 @@ function finish(){clearInterval(timer);X.over=true;subsUI();
  X.played.forEach(id=>{const p=m.players.find(q=>q.id===id);if(!p)return;const s=X.s[id]||{g:0,a:0,sv:0,yc:0,rc:0},back=p.pos==='GK'||p.pos==='DEF';
   let r=6+s.g*1.1+s.a*.7+s.sv*.25+(cs0&&back?.6:0)-s.yc*.3-s.rc*1.5+(w?.3:l?-.3:0)+(Math.random()-.5)*.9;r=Math.round(cl(r,3,10)*10)/10;
   rows.push({id,n:p.n,pos:p.pos,r,g:s.g,a:s.a,sv:s.sv,e:0});p.g=(p.g||0)+s.g;p.a=(p.a||0)+s.a;p.ap=(p.ap||0)+1;
-  p.form=Math.round(cl((p.form||0)*.5+(r-6.5)*.8,-3,3)*10)/10;
+  p.form=Math.round(cl((p.form||0)*.5+(r-6.5)*.8,-3,3)*10)/10;p.v=cl((p.v||1)*(1+(r-6.5)*.04),.6,3);if(r>=8.3&&Math.random()<.3&&p.r<99)p.r++;
   if(s.rc)p.sus=2;else if(Math.random()<.05){p.inj=1+rnd(3);p.newInj=1}});
  rows.sort((x,y)=>y.r-x.r);const best=rows[0],motm=best&&best.r>=7.5?best:null;
  rows.forEach(p=>{const back=p.pos==='GK'||p.pos==='DEF';p.e=p.g*80+p.a*50+(cs0&&back?40:0)+(p.pos==='GK'?p.sv*15:0)+(p.r>=8?60:0)+(motm&&motm.id===p.id?150:0)});
  const earn=rows.reduce((a,p)=>a+p.e,0),total=fee+gate+earn,pos=Math.round(X.pos[0]/((X.pos[0]+X.pos[1])||1)*100);
- S.coins+=total;S.ms.goals+=X.ga;if(w)S.ms.wins++;
+ S.coins+=total;S.gems=(S.gems||0)+(w?1:0)+(motm?1:0);S.mt=(S.mt||0)+(w?5:d?3:1)+X.ga;S.ms.goals+=X.ga;if(w)S.ms.wins++;
  /* تقرير المدير الفني */
  const st=stats(X.A.pl,X.A.slots,X.bonus),rep=[];
  rep.push(w?`كسبت ${X.ga}-${X.gb} ضد ${X.o.name||X.o.n}.`:d?`تعادل ${X.ga}-${X.gb}، كان ممكن يتحسم بشوية تركيز.`:`خسرت ${X.ga}-${X.gb}.`);
@@ -365,7 +443,7 @@ function finish(){clearInterval(timer);X.over=true;subsUI();
  if(reds.length)rep.push('موقوف: '+reds.join('، '));if(inj.length)rep.push('إصابة: '+inj.join('، '));m.players.forEach(p=>delete p.newInj);
  S.h.unshift({res:w?'فوز':d?'تعادل':'خسارة',gf:X.ga,ga:X.gb,opp:X.o.n,home:X.home,pos,sh:X.sh,goals:X.goals,motm:motm&&motm.n,
   pl:rows.map(p=>({n:p.n,r:p.r,g:p.g,a:p.a,e:p.e})),fee,gate,total,rep});S.h=S.h.slice(0,100);save();
- $('end').innerHTML=`<div class="msg">${X.ga} - ${X.gb}. ${w?'فوز!':d?'تعادل.':'خسارة.'} +${total} عملة (منها ${earn} من أداء اللاعيبة)</div>${rep.map(r=>`<div class="card">${r}</div>`).join('')}<button class="main" id="bk">ارجع</button>`;
+ $('end').innerHTML=`<div class="msg">${X.ga} - ${X.gb}. ${w?'فوز!':d?'تعادل.':'خسارة.'} +${total} عملة (منها ${earn} من أداء اللاعيبة) 💎${(w?1:0)+(motm?1:0)} ⚡${(w?5:d?3:1)+X.ga}</div>${rep.map(r=>`<div class="card">${r}</div>`).join('')}<button class="main" id="bk">ارجع</button>`;
  $('bk').onclick=()=>{tab='lg';hub()}}
 if(S&&S.clubs&&S.h)hub();else show('s-reg');
 </script>
