@@ -800,7 +800,7 @@ const SNDF={'الأهلي':'ahly','الزمالك':'zamalek','بيراميدز':
 /* أي اسم/امتداد من دول بيشتغل: حط الملف في sounds/ بأي اسم منهم */
 const SNDA={goal:['goal','cheer','crowd','stadium','applause','roar'],ahly:['ahly','alahly','al-ahly'],zamalek:['zamalek','zamalk'],pyramids:['pyramids','pyramid'],masry:['masry','almasry','masri'],whistle:['whistle','boo','referee'],boo:['boo','booing']},SNDX=['mp3','ogg','wav','m4a','webm'];
 async function sndLoad(k){if(k in SB)return SB[k];SB[k]=null;
- for(const n of (SNDA[k]||[k]))for(const x of SNDX){try{const r=await fetch('/'+n+'.'+x);if(!r.ok)continue;SB[k]=await AC.decodeAudioData(await r.arrayBuffer());return SB[k]}catch(e){}}
+ for(const n of (SNDA[k]||[k]))for(const x of SNDX){try{const r=await fetch(n+'.'+x);if(!r.ok)continue;SB[k]=await AC.decodeAudioData(await r.arrayBuffer());return SB[k]}catch(e){}}
  return SB[k]}
 async function whistle(){try{if(!S||S.sound===false||(typeof X!=='undefined'&&X&&X.skip))return;initAudio();if(!AC)return;const b=await sndLoad('whistle');if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=.8;s.connect(g).connect(AC.destination);s.start()}catch(e){}}
 async function crowd(club){if(!AC||!S||S.sound===false)return;const b=(SNDF[club]&&await sndLoad(SNDF[club]))||await sndLoad('goal');
@@ -837,13 +837,13 @@ async function liveOpen(id){const L=await fj('live/'+id);if(!L)return toast('ا�
  LV.t1=setInterval(liveTick,500);LV.t2=setInterval(livePoll,3000);livePoll();liveTick()}
 function liveTick(){if(!LV)return;const{L}=LV,d=Date.now()-L.start;if(d<0){$('lvc').textContent='⏳ '+Math.ceil(-d/1000)+'ث';return}
  const m=Math.min(90,Math.floor(d/L.ms)+1),ev=L.ev.ev;$('lvc').textContent=m+"'";
- if(!LV.init){LV.init=1;const sk=ev.filter(e=>e.m<m-1);LV.seen=sk.length;const g=sk.filter(e=>e.k==='g').pop();if(g){LV.sc=g.sc;$('lvs').textContent=g.sc[0]+' - '+g.sc[1]}if(m>3)addLog('دخلت والماتش في الدقيقة '+m)}
+ if(!LV.init){LV.init=1;const sk=ev.filter(e=>e.m<m-1);LV.seen=sk.length;const g=sk.filter(e=>e.k==='g').pop();if(g){LV.sc=g.sc;$('lvs').textContent=g.sc[0]+' - '+g.sc[1]}if(m>3)addLog('دخلت والماتش في الدقيقة '+m);else whistle()}
  while(LV.seen<ev.length&&ev[LV.seen].m<=m){const e=ev[LV.seen++],T=e.s?L.B:L.A,O=e.s?L.A:L.B,tn=T.tn||T.club||T.n,on=O.tn||O.club||O.n;
   if(e.k==='g'){addLog(`${e.m}' ⚽ جوووون! ${esc(e.n)} يسجل لـ ${esc(tn)}${e.a?' (تمريرة '+esc(e.a)+')':''}`);$('lvs').textContent=e.sc[0]+' - '+e.sc[1];crowd(T.club||tn);for(let i=0;i<8;i++)fly(pk(['⚽','🔥','🎉','👏']));navigator.vibrate&&navigator.vibrate(150)}
   else if(e.k==='v')addLog(`${e.m}' 🧤 حارس ${esc(on)} يتصدى لتسديدة ${esc(e.n)}`);else if(e.k==='y')addLog(`${e.m}' 🟨 إنذار لـ ${esc(e.n)}`);
   else addLog(`${e.m}' ${esc(e.n)} يسدد ${['فوق العارضة','بعيد عن المرمى','في القائم'][hs(e.n+e.m)%3]}`)}
  if(m===45&&!LV.ht){LV.ht=1;addLog('🔔 نهاية الشوط الأول');whistle()}
- if(m>=90&&!LV.fin){LV.fin=1;addLog(`🏁 انتهى الماتش ${L.ev.fin[0]} - ${L.ev.fin[1]}`);liveFinish();setTimeout(liveSummary,900)}}
+ if(m>=90&&!LV.fin){LV.fin=1;addLog(`🏁 انتهى الماتش ${L.ev.fin[0]} - ${L.ev.fin[1]}`);whistle();liveFinish();setTimeout(liveSummary,900)}}
 async function livePoll(){if(!LV)return;const id=LV.id;fj('live/'+id+'/v/'+UID,'PUT',{n:S.cap.n,ph:S.cap.photo||'',t:Date.now()});const L=await fj('live/'+id);if(!L||!LV||LV.id!==id)return;{const k=JSON.stringify([L.tc,L.sb]);if(k!==LV.tk){LV.tk=k;LV.L.tc=L.tc;LV.L.sb=L.sb;LV.L.ev=liveGen(LV.L.seed,LV.L.A,LV.L.B,L.tc,L.sb)}}
  const v=Object.entries(L.v||{}).filter(x=>x[1]&&Date.now()-x[1].t<15000);v.forEach(x=>{if(x[0]!==UID&&!LV.vs[x[0]]){LV.vs[x[0]]=1;addLog('🧑 '+esc(x[1].n)+' دخل يتفرج')}});
  if($('lvv'))$('lvv').innerHTML=`<b>👥 ${v.length} بيتفرجوا</b><div class="chips">${v.slice(0,12).map(x=>`<span class="pl" style="flex:none">${pic(x[1],28)}<small>${esc(x[1].n)}</small></span>`).join('')}</div>`;
