@@ -800,7 +800,7 @@ const SNDF={'الأهلي':'ahly','الزمالك':'zamalek','بيراميدز':
 /* أي اسم/امتداد من دول بيشتغل: حط الملف في sounds/ بأي اسم منهم */
 const SNDA={goal:['goal','cheer','crowd','stadium','applause','roar'],ahly:['ahly','alahly','al-ahly'],zamalek:['zamalek','zamalk'],pyramids:['pyramids','pyramid'],masry:['masry','almasry','masri'],whistle:['whistle','boo','referee'],boo:['boo','booing']},SNDX=['mp3','ogg','wav','m4a','webm'];
 async function sndLoad(k){if(k in SB)return SB[k];SB[k]=null;
- for(const n of (SNDA[k]||[k]))for(const x of SNDX){try{const r=await fetch('sounds/'+n+'.'+x);if(!r.ok)continue;SB[k]=await AC.decodeAudioData(await r.arrayBuffer());return SB[k]}catch(e){}}
+ for(const n of (SNDA[k]||[k]))for(const x of SNDX){try{const r=await fetch('/'+n+'.'+x);if(!r.ok)continue;SB[k]=await AC.decodeAudioData(await r.arrayBuffer());return SB[k]}catch(e){}}
  return SB[k]}
 async function whistle(){try{if(!S||S.sound===false||(typeof X!=='undefined'&&X&&X.skip))return;initAudio();if(!AC)return;const b=await sndLoad('whistle');if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=.8;s.connect(g).connect(AC.destination);s.start()}catch(e){}}
 async function crowd(club){if(!AC||!S||S.sound===false)return;const b=(SNDF[club]&&await sndLoad(SNDF[club]))||await sndLoad('goal');
