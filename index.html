@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>الكابتن</title>
+<title>حواري العجمي</title>
 <link rel="preconnect" href="https://r2.thesportsdb.com"><link rel="preconnect" href="https://upload.wikimedia.org"><link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
 <meta name="claude:search" content="لعبة مدير فريق كورة عربية بأندية ولاعيبة حقيقيين من الدوري المصري والسعودي والإسباني والإيطالي والإنجليزي والألماني والفرنسي. بتبني التشكيلة وتشتري وتبيع وتدرّب، وماتشات حية يحسبها الذكاء الاصطناعي، وكل لاعب بيجيب فلوس حسب أدائه، وسجل لآخر 100 ماتش وتقرير تحليلي بعد كل ماتش. تشبه Football Manager.">
 <style>
@@ -61,7 +61,7 @@ details{background:var(--card);border-radius:10px;padding:8px 12px;margin:6px 0}
 #sheet{display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:flex-end;justify-content:center}#sheet.on{display:flex}
 .panel{background:var(--bg);width:100%;max-width:480px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
 .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin:4px 0;border:2px solid var(--line)}.opt.cur{border-color:var(--sign)}
-.opt span{min-width:0;flex:1}.opt b,.opt small{display:block}
+.opt span:not(.avw){min-width:0;flex:1}.opt b,.opt small{display:block}
 #toast{display:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;max-width:90%;text-align:center;font-weight:700}
 .wal{display:flex;flex-direction:column;gap:3px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;min-width:96px}.cw{position:relative;display:inline-block;flex:none}.cw svg,.cw img{position:absolute;inset:0;width:100%;height:100%}.cw img{object-fit:contain}.score .cw{display:block;margin:0 auto 2px}.tabs{overflow-x:auto}.tabs button{flex:1 0 auto;padding:9px 10px}
 :root[data-theme="dark"]{--bg:#141a17;--card:#1f2824;--ink:#eef2ee;--mute:#9aa7a0;--line:#33403a;--me:#58c887;--bad:#ef7a6b}
@@ -74,13 +74,14 @@ textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.days i{font-style:normal;text-align:center;border:2px solid var(--line);border-radius:8px;font-size:11px;padding:3px 0}.days i.on{background:var(--sign);border-color:var(--sign);color:#1b2420}
 .card>.top button,.top>button{flex:none}.chips{display:flex;gap:4px;overflow-x:auto;margin-top:6px}.chips button{flex:none;border:2px solid var(--line);font-size:13px;padding:5px 10px}.chips .on{background:var(--sign);color:#1b2420;border-color:var(--sign)}
 .pf{cursor:pointer;min-width:0;flex:1}.acts{display:flex;flex-direction:column;gap:4px}.al{border-inline-start:5px solid var(--sign)}.al.bad{border-color:var(--bad)}.al.good{border-color:var(--me)}
+.lu{direction:ltr;background:repeating-linear-gradient(0deg,#2f8f4e 0 12%,#2a8247 12% 24%);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;gap:12px;margin-top:8px}.lu>div{display:flex;justify-content:space-around}.lp{display:flex;flex-direction:column;align-items:center;width:64px;color:#fff;font-size:11px;gap:2px}.lp b{background:#000a;border-radius:6px;padding:0 4px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lp i{font-style:normal;background:var(--sign);color:#1b2420;border-radius:8px;padding:0 5px;font-weight:800}.lnk{display:block;text-align:center;text-decoration:none;border-radius:10px;padding:13px;font-weight:700;background:var(--sign);color:#1b2420}.gold{background:linear-gradient(135deg,#f4c20d,#e39b0b);color:#1b2420}.gold small{color:#1b2420}.avw img{object-position:center 12%}#hwban .card{margin-bottom:10px}
 </style>
 </head>
 <body>
 <main>
 <section id="s-reg" class="screen">
-  <h1>الكابتن</h1>
-  <p>اختار دوري حقيقي وناديه، وابني فريقك بلاعيبته الحقيقيين.</p>
+  <h1>حواري العجمي</h1>
+  <p>اختار شارعك، وابني فريقك بلاعيبة حقيقيين، وتحدّى الصحاب وانتصر في الدوري والكأس.</p>
   <h2>اسمك (الكابتن)</h2><input id="cn" maxlength="20" autocomplete="off">
   <h2>شارعك</h2><input id="st" list="stl" maxlength="30" placeholder="اكتب أو اختار" autocomplete="off"><datalist id="stl"></datalist>
   <h2>اسم مميز لفريقك (اختياري)</h2><input id="tn" maxlength="22" autocomplete="off">
@@ -91,7 +92,7 @@ textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border
 
 <section id="s-hub" class="screen">
   <div class="top"><div class="cap" id="capCard"></div><div class="side"><div class="wal" id="coins"></div><button id="bell">🔔 <span id="badge"></span></button></div></div>
-  <div class="tabs"><button data-t="lg" class="on">الدوري</button><button data-t="sq">التشكيلة</button><button data-t="mk">السوق</button><button data-t="mn">الأرباح</button><button data-t="hs">السجل</button><button data-t="ac">حسابي</button><button data-t="ex">إضافات</button></div>
+  <div class="tabs"><button data-t="lg" class="on">الدوري</button><button data-t="hw">🏘️ حواري</button><button data-t="sq">التشكيلة</button><button data-t="mk">السوق</button><button data-t="mn">الأرباح</button><button data-t="hs">السجل</button><button data-t="ac">حسابي</button><button data-t="ex">إضافات</button></div>
   <div id="note"></div><div id="body"></div>
 </section>
 
@@ -114,7 +115,7 @@ const F={'4-3-3':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','AT
  '4-4-2':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','MID','ATT','ATT'],
  '5-3-2':['GK','DEF','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT'],'3-4-3':['GK','DEF','DEF','DEF','MID','MID','MID','MID','ATT','ATT','ATT'],'4-5-1':['GK','DEF','DEF','DEF','DEF','MID','MID','MID','MID','MID','ATT'],'5-4-1':['GK','DEF','DEF','DEF','DEF','DEF','MID','MID','MID','MID','ATT'],
  '3-5-2':['GK','DEF','DEF','DEF','MID','MID','MID','MID','MID','ATT','ATT']};
-const STREETS=['شارع الطيار','شارع الميناء','شارع مصطفى حليم','شاطئ بيانكي','سوق الهانوفيل','شارع رضوان','سوق الصابرين','شارع التأمين','مدخل الكيلو 21','شارع عيد','شارع أكتوبر الرئيسي','شاطئ النخيل 2'];
+const STREETS=['شارع رضوان - الهانوفيل', 'سوق الهانوفيل - الهانوفيل', 'شارع الهانوفيل الرئيسي - الهانوفيل', 'شارع الجمعية - الهانوفيل', 'شارع محمد عبده يوسف - الهانوفيل', 'شارع النخيل 1 - الهانوفيل', 'شارع النخيل 2 - الهانوفيل', 'سوق الصابرين - الهانوفيل', 'شارع 30 (دلتا هانوفيل) - الهانوفيل', 'شاطئ الهانوفيل - الهانوفيل', 'شارع أبو يوسف - أبو يوسف', 'شارع أبو يوسف الجديد - أبو يوسف', 'شارع الحديد والصلب - أبو يوسف', 'شارع مكة - أبو يوسف', 'الروضة الخضراء - أبو يوسف', 'شارع مصطفى حليم - البيطاش', 'شارع البرنسيسة - البيطاش', 'شارع الطيار - البيطاش', 'شارع التأمين - البيطاش', 'شاطئ بيانكي - البيطاش', 'شهر العسل - البيطاش', 'شاطئ البيطاش - البيطاش', 'شاطئ أبو تلات - أبو تلات', 'مدخل الكيلو 21 - الكيلو 21', 'الكيلو 21 - الكيلو 21', 'أكتوبر - الكيلو 21', 'الدخيلة - الدخيلة والدرايسة', 'الدرايسة بحري - الدخيلة والدرايسة', 'شارع الميناء - العجمي', 'شارع عيد - العجمي', 'شارع أكتوبر الرئيسي - العجمي', 'شاطئ النخيل 2 - العجمي'];
 let uid=1;const nid=()=>'p'+Date.now().toString(36)+(uid++);
 const hs=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 
@@ -263,7 +264,7 @@ function av(p,c1,s=40){const u=p.img||PH[p.n];
 let S=null,tab='lg',LGc=null,pickId=null;
 try{S=JSON.parse(localStorage.getItem('captain-v3'))}catch(e){}
 const save=()=>{try{localStorage.setItem('captain-v3',JSON.stringify(S))}catch(e){alert('الذاكرة ممتلئة: جرّب صورة أصغر')}cloud()}
-function cloud(){if(!CLAIMS_URL||!S||!S.myId)return;clearTimeout(cloud.t);cloud.t=setTimeout(()=>{const c=S.clubs.find(x=>x.id===S.myId);fetch(`${CLAIMS_URL}/players/${UID}.json`,{method:'PUT',body:JSON.stringify({n:S.cap.n,st:S.cap.st,tn:S.tn||'',club:c&&c.n,lg:c&&c.lg,coins:S.coins,t:Date.now()})}).catch(()=>{})},3000)};
+function cloud(){if(!CLAIMS_URL||!S||!S.myId)return;clearTimeout(cloud.t);cloud.t=setTimeout(()=>{const c=S.clubs.find(x=>x.id===S.myId);fetch(`${CLAIMS_URL}/players/${UID}.json`,{method:'PUT',body:JSON.stringify(PAY())}).catch(()=>{})},3000)};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const me=()=>S.clubs.find(c=>c.id===S.myId),cb=id=>S.clubs.find(c=>c.id===id);
 const price=p=>Math.max(60,Math.round(Math.pow(Math.max(0,p.r-50),3)/8*(p.v||1))),capLv=()=>Math.min(10,1+Math.floor(S.ms.wins/3));
@@ -337,7 +338,7 @@ function hub(note){show('s-hub');const c=me();if(tab!=='sq')selB=null;
  S.gems=S.gems||0;S.mt=S.mt||0;$('coins').innerHTML=`<span>🪙 ${S.coins}</span><span>💎 ${S.gems}</span><span>⚡ ${S.mt}</span>`;$('note').innerHTML=note?`<div class="msg">${note}</div>`:'';
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  migrate();const un=S.inbox.filter(n=>!n.read).length;$('badge').textContent=un||'';$('bell').classList.toggle('hot',un>0);
- ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist,ac:vAccount,ex:vExtra})[tab]()}
+ ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist,ac:vAccount,ex:vExtra,hw:vHw})[tab]()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;hub()}};
 const clr=()=>{$('body').onclick=null;$('body').onchange=null};
 
@@ -685,6 +686,89 @@ function extraHTML(){let streak=0,best=0,big=null,run=0;S.h.forEach((h,i)=>{if(h
  <h2>🏆 دولاب المواسم</h2><div class="card">${S.seasons.map((s,i)=>`<div class="top"><span>الموسم ${S.seasons.length-i}</span><b>${s.pos===1?'🏆 البطل':'المركز '+s.pos} ${s.ok?'✅':''}</b></div>`).join('')||'<p>خلّص موسم عشان يظهر هنا.</p>'}</div>
  <button data-x="snd" style="width:100%">${S.sound?'🔊 صوت الجون: شغال':'🔇 صوت الجون: مقفول'}</button>
  <details><summary>✨ المزايا الجديدة (${FEATS.length}) ومكانها</summary>${FEATS.map((f,i)=>`<p>${i+1}. ${f}</p>`).join('')}</details>`}
+/* ===== حواري العجمي: شوارع + تحديات + بطولات ===== */
+const FB=CLAIMS_URL,esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fj=async(p,m,b)=>{try{const r=await fetch(FB+'/'+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)});return await r.json()}catch(e){return null}};
+const XI=()=>{try{const sl=F[S.fm];return myXI().map((p,i)=>p?{n:p.n,r:p.r,pos:sl[i],img:p.img||PH[p.n]||''}:null).filter(Boolean)}catch(e){return[]}};
+const OV=()=>{try{return stats(myXI(),F[S.fm],capLv()/100).ovr}catch(e){return 60}};
+const PAY=()=>{const c=me();return{n:S.cap.n,st:S.cap.st,tn:S.tn||'',club:c&&c.n,lg:c&&c.lg,coins:S.coins,t:Date.now(),xi:XI(),ph:S.cap.photo||'',ovr:OV()}};
+const hwSync=()=>S&&S.myId?fj('players/'+UID,'PUT',PAY()):0;
+const mem=()=>({n:S.cap.n,tn:S.tn||me().n,st:S.cap.st,ph:S.cap.photo||''});
+const LINK=k=>location.origin+location.pathname.replace(/index\.html$/,'')+'?'+k;
+const po=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L&&k<9);return k-1};
+const sim=(a,b)=>[po(1.3*Math.exp((a-b)/22)),po(1.3*Math.exp((b-a)/22))];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const pic=(u,s)=>u.ph&&/^data:image\//.test(u.ph)?`<img src="${u.ph}" width="${s}" height="${s}" alt="" style="border-radius:50%;object-fit:cover;flex:none">`:av({n:u.n||'?'},'#555',s);
+const lineH=xi=>{xi=Object.values(xi||{});if(!xi.length)return'<p>لسه ما حدّثش تشكيلته.</p>';return`<div class="lu">${['ATT','MID','DEF','GK'].map(k=>`<div>${xi.filter(p=>p.pos===k).map(p=>`<span class="lp">${av({n:p.n,img:/^https:/.test(p.img||'')?p.img:''},'#555',44)}<b>${esc(short(p.n))}</b><i>${+p.r||''}</i></span>`).join('')}</div>`).join('')}</div>`};
+const thead=u=>`<div class="pl">${pic(u,48)}<div style="flex:1;min-width:0"><b>${esc(u.tn||u.club||'فريق')}</b><small>الكابتن ${esc(u.n)} · ${esc(u.st)} · قوة ${+u.ovr||'-'}</small></div></div>`;
+const tcard=(id,u)=>`<div class="card">${thead(u)}<div class="row" style="margin-top:6px"><button data-v="${esc(id)}">👁️ التشكيلة</button>${id===UID?'<button disabled>ده فريقك</button>':`<button class="on" data-c="${esc(id)}">⚔️ تحدّى</button>`}</div><div id="v-${esc(id)}"></div></div>`;
+const shareH=(link,txt)=>`<div class="card"><b>ابعت اللينك لصاحبك:</b><a class="lnk" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt+'\n'+link)}" style="margin-top:6px">📲 ابعت على واتساب</a><button class="dark" style="width:100%;margin-top:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(link)}');toast('اتنسخ ✅')">📋 انسخ اللينك</button></div>`;
+const champH=c=>`<div class="card gold pl">${pic(c,64)}<div><b>🏆 بطل ${c.k==='l'?'الدوري':'الكأس'}: ${esc(c.tname)}</b><br><b style="font-size:18px">${esc(c.n)}</b><br><small style="color:#1b2420">فريق ${esc(c.tn||'-')} · ${esc(c.st)}</small></div></div>`;
+/* الشوارع */
+const stList=async()=>{const cs=await fj('streets')||{};return[...STREETS.map(s=>{const[n,a]=s.split(' - ');return{n,a:a||'العجمي'}}),...Object.values(cs).filter(x=>x&&x.n&&x.a)]};
+const stForm=()=>`<details class="card"><summary>🔎 مش لاقي شارعك؟ ضيفه</summary><input class="ns" maxlength="30" placeholder="اسم الشارع" style="margin-top:6px"><input class="na" maxlength="24" placeholder="المنطقة (زي أبو يوسف أو الهانوفيل)" style="margin-top:6px"><button class="dark nsb" style="width:100%;margin-top:6px">ضيف الشارع</button></details>`;
+function bindSt(r,done){const b=r.querySelector('.nsb');if(!b)return;b.onclick=async()=>{const n=r.querySelector('.ns').value.trim(),a=r.querySelector('.na').value.trim();if(n.length<2||a.length<2)return toast('اكتب اسم الشارع والمنطقة');b.disabled=true;await fj('streets/s'+hs(n+a),'PUT',{n,a,t:Date.now()});b.disabled=false;toast('اتضاف الشارع ✅');done&&done(n,a)}}
+$('stl').insertAdjacentHTML('afterend','<div id="stf">'+stForm()+'</div>');
+bindSt($('stf'),(n,a)=>{$('st').value=n+' - '+a;$('st').dispatchEvent(new Event('input',{bubbles:true}));$('stl').insertAdjacentHTML('beforeend',`<option value="${esc(n+' - '+a)}">`)});
+stList().then(l=>{$('stl').innerHTML=l.map(x=>`<option value="${esc(x.n+' - '+x.a)}">`).join('')});
+/* التنقل واللينكات */
+const Q=new URLSearchParams(location.search);
+if(Q.get('c')||Q.get('t')){localStorage.setItem('hw-pend',Q.get('c')?'c:'+Q.get('c'):'t:'+Q.get('t'));history.replaceState(null,'',location.pathname)}
+if(localStorage.getItem('hw-pend'))$('s-reg').insertAdjacentHTML('afterbegin','<div class="msg">📩 جالك لينك من صاحبك! سجّل فريقك الأول وهتتفتح لك الصفحة على طول.</div>');
+const H0=hub;hub=function(n){if(localStorage.getItem('hw-pend')&&S&&S.myId)tab='hw';return H0(n)};
+let hwSub='st',hwSt=null,hwP={};
+function vHw(){clr();const pe=localStorage.getItem('hw-pend');if(pe){localStorage.removeItem('hw-pend');hwSub=pe[0]==='c'?'ch':'tn'}
+ $('body').innerHTML=`<div id="hwban"></div><div class="row" id="hwt">${[['st','🏘️ الشوارع'],['ch','⚔️ تحدياتي'],['tn','🏆 البطولات'],['cp','👑 الأبطال']].map(x=>`<button data-s="${x[0]}" class="${hwSub===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div id="hwb"><p>بيحمّل...</p></div>`;
+ $('hwt').onclick=e=>{const k=e.target.closest('button');if(k){hwSub=k.dataset.s;hwSt=null;vHw()}};
+ if(hwSub!=='cp')fj('champs').then(c=>{const l=Object.values(c||{}).sort((a,b)=>b.t-a.t)[0];if(l&&$('hwban'))$('hwban').innerHTML=champH(l)});
+ if(pe)return hwLink(pe);({st:hwStreets,ch:hwChal,tn:hwTn,cp:hwChamps})[hwSub]()}
+function bindTeams(B){B.onclick=e=>{const v=e.target.closest('[data-v]'),c=e.target.closest('[data-c]');if(v){const d=$('v-'+v.dataset.v);d.innerHTML=d.innerHTML?'':lineH((hwP[v.dataset.v]||{}).xi)}else if(c)hwComp(c.dataset.c)}}
+async function hwStreets(){const B=$('hwb');await hwSync();const[L,ps]=await Promise.all([stList(),fj('players')]);hwP=ps||{};
+ const by={};Object.entries(hwP).forEach(([id,u])=>{if(u&&u.st){const k=String(u.st).split(' - ')[0].trim();(by[k]=by[k]||[]).push(id)}});
+ if(hwSt!==null){const ids=by[hwSt]||[];B.innerHTML=`<button id="bk">⬅️ كل الشوارع</button><h2>🏘️ ${esc(hwSt)}</h2>`+(ids.length?ids.map(id=>tcard(id,hwP[id])).join(''):'<div class="msg">لسه مفيش فريق في الشارع ده. كن أول واحد! 😎</div>');$('bk').onclick=()=>{hwSt=null;vHw()};return bindTeams(B)}
+ const ar={};L.forEach(x=>(ar[x.a]=ar[x.a]||{})[x.n]=1);
+ B.innerHTML=Object.keys(ar).map(a=>`<h2>📍 ${esc(a)}</h2>`+Object.keys(ar[a]).map(n=>`<button class="opt" data-st="${esc(n)}"><span><b>${esc(n)}</b></span><small>${(by[n]||[]).length} فريق</small></button>`).join('')).join('')+stForm();
+ B.onclick=e=>{const k=e.target.closest('[data-st]');if(k){hwSt=k.dataset.st;vHw()}};bindSt(B,()=>vHw())}
+/* التحديات */
+function hwComp(id){const u=hwP[id],B=$('hwb');B.innerHTML=`<button id="bk">⬅️ رجوع</button><h2>⚔️ تحدّى ${esc(u.tn||u.n)}</h2><div class="card">${thead(u)}</div><h2>رسالتك (اختياري)</h2><textarea id="cm" rows="3" maxlength="140" placeholder="مثلاً: تعالى نلعب النهاردة بالليل يا زعيم 😎"></textarea><button class="main" id="cg" style="margin-top:8px">اعمل لينك التحدي</button><div id="cr"></div>`;
+ $('bk').onclick=()=>vHw();$('cg').onclick=async()=>{$('cg').disabled=true;await hwSync();const cid='c'+Date.now().toString(36)+rnd(1e4).toString(36);await fj('ch/'+cid,'PUT',{id:cid,f:UID,fn:S.cap.n,ft:S.tn||me().n,to:id,m:$('cm').value.trim(),s:'p',t:Date.now()});await fj('mine/'+UID+'/'+cid,'PUT',1);await fj('mine/'+id+'/'+cid,'PUT',1);$('cr').innerHTML=shareH(LINK('c='+cid),`⚔️ ${S.cap.n} بيتحداك في حواري العجمي! ادخل شوف فريقي ووافق أو ارفض:`)}}
+const chBody=c=>{const st={p:c.f===UID?'⏳ مستني الرد':'🔔 محتاج ردك',a:'✅ اتقبل',r:'❌ اترفض'}[c.s];
+ return`<div class="card"><b>${esc(c.ft)} ⚔️ ${esc(c.rt||'...')}</b> <small>${st}</small>${c.m?`<div class="msg" style="text-align:start">💬 <small>رسالة من ${esc(c.fn)}:</small><br>${esc(c.m)}</div>`:''}${c.rm?`<div class="msg" style="text-align:start">↩️ <small>رد ${esc(c.rn)}:</small><br>${esc(c.rm)}</div>`:''}${c.s==='a'?`<div class="msg">⚽ ${esc(c.ft)} <b>${+c.ga} - ${+c.gb}</b> ${esc(c.rt)}</div>`:''}</div>`};
+async function hwChal(){const B=$('hwb'),ids=Object.keys(await fj('mine/'+UID)||{}),cs=(await Promise.all(ids.map(i=>fj('ch/'+i)))).filter(Boolean).sort((a,b)=>b.t-a.t);
+ B.innerHTML=cs.length?cs.map(c=>chBody(c)+`<button data-o="${esc(c.id)}" style="width:100%">فتح التحدي</button>`).join(''):'<div class="msg">لسه مفيش تحديات. روح للشوارع وتحدّى حد! ⚔️</div>';
+ B.onclick=e=>{const k=e.target.closest('[data-o]');if(k)hwLink('c:'+k.dataset.o)}}
+async function hwLink(k){const B=$('hwb');B.innerHTML='<p>بيحمّل...</p>';const id=k.slice(2);if(k[0]==='t'){hwSub='tn';return tnPage(id)}hwSub='ch';
+ const c=await fj('ch/'+id);if(!c){B.innerHTML='<div class="msg">التحدي ده مش موجود.</div>';return}
+ const u=await fj('players/'+c.f)||{},mine=c.f===UID;
+ B.innerHTML=`<button id="bk">⬅️ رجوع</button><h2>${mine?'تحدّيك':'⚔️ '+esc(c.fn)+' بيتحداك!'}</h2>`+chBody(c)+`<h2>فريق ${esc(c.fn)}</h2><div class="card">${thead(u)}${lineH(u.xi)}</div>`+(c.s==='p'&&!mine?`<h2>ردك</h2><textarea id="cm" maxlength="140" rows="2" placeholder="سيب رسالة لـ ${esc(c.fn)} (اختياري)"></textarea><div class="row" style="margin-top:8px"><button class="main" id="ya">✅ موافق</button><button class="dark" id="no">❌ تقيل عليا</button></div>`:'')+(c.s==='p'&&mine?shareH(LINK('c='+id),`⚔️ ${S.cap.n} بيتحداك في حواري العجمي!`):'');
+ $('bk').onclick=()=>vHw();
+ const ans=async s=>{await hwSync();const[g,h]=s==='a'?sim(+u.ovr||60,OV()):[0,0];await fj('ch/'+id,'PATCH',{s,to:UID,rn:S.cap.n,rt:S.tn||me().n,rm:$('cm').value.trim(),ga:g,gb:h});await fj('mine/'+UID+'/'+id,'PUT',1);hwLink(k)};
+ if($('ya')){$('ya').onclick=()=>ans('a');$('no').onclick=()=>ans('r')}}
+/* البطولات */
+const table=(m,res)=>{const T={};Object.keys(m).forEach(i=>T[i]={id:i,p:0,pt:0,gf:0,ga:0});Object.values(res||{}).forEach(r=>{const A=T[r.a],B=T[r.b];A.p++;B.p++;A.gf+=r.ga;A.ga+=r.gb;B.gf+=r.gb;B.ga+=r.ga;if(r.ga>r.gb)A.pt+=3;else if(r.ga<r.gb)B.pt+=3;else{A.pt++;B.pt++}});return Object.values(T).sort((x,y)=>y.pt-x.pt||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf)};
+const leagueH=(t,nm)=>`<h2>📊 الترتيب</h2><div class="card"><table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فرق</th><th>نقط</th></tr>${table(t.m,t.res).map((r,i)=>`<tr class="${i?'':'me'}"><td>${i+1}</td><td>${nm(r.id)}</td><td>${r.p}</td><td>${r.gf-r.ga}</td><td>${r.pt}</td></tr>`).join('')}</table></div><details><summary>⚽ كل النتايج</summary>${Object.values(t.res||{}).map(r=>`<p>${nm(r.a)} <b>${r.ga} - ${r.gb}</b> ${nm(r.b)}</p>`).join('')}</details>`;
+const cupH=(t,nm)=>Object.values(t.rd||{}).map((r,i,A)=>`<h2>${i===A.length-1?'🏁 النهائي':'الدور '+(i+1)}</h2>`+Object.values(r).map(x=>x.bye?`<p>${nm(x.a)} <small>عدّى تلقائي</small></p>`:`<p>${nm(x.a)} <b>${x.ga} - ${x.gb}</b> ${nm(x.b)}${x.ga===x.gb?` <small>(ترجيح: ${nm(x.w)})</small>`:''}</p>`).join('')).join('');
+async function hwTn(){const B=$('hwb'),T=Object.values(await fj('tn')||{}).sort((a,b)=>b.t-a.t),mine=T.filter(t=>t.m&&t.m[UID]),open=T.filter(t=>t.s==='o'&&!(t.m&&t.m[UID]));
+ const row=t=>`<button class="opt" data-t="${esc(t.id)}"><span><b>${t.k==='l'?'🏆':'🥇'} ${esc(t.n)}</b><small>${t.k==='l'?'دوري':'كأس'} · ${Object.keys(t.m||{}).length} لاعب · ${t.s==='o'?'مفتوحة للتسجيل':'خلصت'}</small></span></button>`;
+ B.innerHTML=`<h2>إنشاء بطولة جديدة</h2><div class="card"><input id="tnn" maxlength="24" placeholder="اسم البطولة (مثلاً دوري الهانوفيل)"><div class="row" style="margin-top:6px"><select id="tnk"><option value="l">دوري</option><option value="c">كأس</option></select><button class="main" id="tnc">إنشاء</button></div></div><h2>بطولاتي</h2>${mine.map(row).join('')||'<p>لسه مدخلتش بطولة.</p>'}<h2>بطولات مفتوحة تقدر تدخلها</h2>${open.map(row).join('')||'<p>مفيش دلوقتي.</p>'}`;
+ B.onclick=e=>{const k=e.target.closest('[data-t]');if(k)tnPage(k.dataset.t)};
+ $('tnc').onclick=async()=>{const n=$('tnn').value.trim();if(n.length<2)return toast('اكتب اسم البطولة');await hwSync();const id='t'+Date.now().toString(36)+rnd(1e4).toString(36);await fj('tn/'+id,'PUT',{id,n,k:$('tnk').value,h:UID,s:'o',t:Date.now(),m:{[UID]:mem()}});tnPage(id)}}
+async function tnPage(id){const B=$('hwb'),t=await fj('tn/'+id);if(!t){B.innerHTML='<div class="msg">البطولة دي مش موجودة.</div>';return}
+ const m=t.m||{},ids=Object.keys(m),nm=i=>esc(m[i].tn||m[i].n),K=t.k==='l'?'دوري':'كأس';
+ let h=`<button id="bk">⬅️ البطولات</button><h2>${t.k==='l'?'🏆':'🥇'} ${esc(t.n)} <small>(${K})</small></h2>`;
+ if(t.s==='d'&&m[t.w])h+=champH({...m[t.w],k:t.k,tname:t.n});
+ h+=`<h2>اللاعبين (${ids.length})</h2>`+ids.map(i=>`<div class="card pl">${pic(m[i],40)}<div><b>${nm(i)}</b><small>${esc(m[i].n)} · ${esc(m[i].st)}</small></div></div>`).join('');
+ if(t.s==='o'){h+=shareH(LINK('t='+id),`🏆 ${S.cap.n} عامل ${K} "${t.n}" في حواري العجمي! ادخل اشترك:`);if(!m[UID])h+=`<button class="main" id="jn">✅ اشترك في البطولة</button>`;if(t.h===UID)h+=`<button class="dark" id="tgo" style="width:100%;margin-top:8px" ${ids.length<2?'disabled':''}>▶️ ابدأ البطولة (${ids.length} لاعب)</button>`}
+ else h+=t.k==='l'?leagueH(t,nm):cupH(t,nm);
+ B.innerHTML=h;B.onclick=null;$('bk').onclick=()=>{hwSub='tn';vHw()};
+ if($('jn'))$('jn').onclick=async()=>{await hwSync();await fj('tn/'+id+'/m/'+UID,'PUT',mem());tnPage(id)};
+ if($('tgo'))$('tgo').onclick=()=>{$('tgo').disabled=true;tnGo(id,t)}}
+async function tnGo(id,t){const ids=Object.keys(t.m),ps={};await Promise.all(ids.map(async i=>ps[i]=await fj('players/'+i)||{}));const ov=i=>+ps[i].ovr||60,P={s:'d'};
+ if(t.k==='l'){const res=[];for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){const[g,h]=sim(ov(ids[a]),ov(ids[b]));res.push({a:ids[a],b:ids[b],ga:g,gb:h})}P.res=res;P.w=table(t.m,res)[0].id}
+ else{let r=shuf(ids);const rd=[];while(r.length>1){const R=[],nx=[];if(r.length%2){const x=r.shift();R.push({a:x,bye:1});nx.push(x)}for(let i=0;i<r.length;i+=2){const a=r[i],b=r[i+1],[g,h]=sim(ov(a),ov(b)),w=g>h?a:h>g?b:(Math.random()<.5?a:b);R.push({a,b,ga:g,gb:h,w});nx.push(w)}rd.push(R);r=nx}P.rd=rd;P.w=r[0]}
+ await fj('tn/'+id,'PATCH',P);const w=t.m[P.w];await fj('champs/'+id,'PUT',{n:w.n,tn:w.tn||'',st:w.st||'',ph:w.ph||'',k:t.k,tname:t.n,t:Date.now()});tnPage(id)}
+async function hwChamps(){const B=$('hwb'),c=Object.values(await fj('champs')||{}).sort((a,b)=>b.t-a.t);B.innerHTML=c.length?c.map(champH).join(''):'<div class="msg">لسه مفيش أبطال. اعمل بطولة وكن أول بطل في حواري العجمي! 👑</div>'}
+
 if(S&&S.clubs&&S.h){migrate();hub();warm()}else show('s-reg');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
