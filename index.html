@@ -18,6 +18,7 @@ main,.screen,#body,#note,.row,.card,.top>*,.cap>*{min-width:0}
 .row{flex-wrap:nowrap}
 #hwt{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#hwt::-webkit-scrollbar{display:none}#hwt button{flex:1 0 auto;white-space:nowrap}
 img,video{max-width:100%}
+.pw{position:relative;display:block}.pw>input{padding-inline-end:46px}.pw>.eye{position:absolute;inset-block:0;inset-inline-end:0;width:44px;padding:0;background:none;font-size:20px;line-height:1;border-radius:10px}
 h1{font-size:30px;margin:8px 0 4px;font-weight:800}h2{font-size:17px;margin:14px 0 6px}
 p{margin:4px 0;color:var(--mute)}small{color:var(--mute)}
 .screen{display:none}.screen.on{display:block}
@@ -580,7 +581,7 @@ function vAccount(){clr();const c=me();
  $('body').innerHTML=`<div class="card"><small>اسمك</small><input id="an" maxlength="20"><small>اسم الفريق</small><input id="at" maxlength="22"><small>الشارع</small><input id="as" list="stl" maxlength="30"><small>اسم الاستاد</small><input id="ad" maxlength="24"><small>نبذة عنك</small><input id="ab" maxlength="60"><small>صورتك</small><input id="ap" type="file" accept="image/*"><small>لون قميص الفريق</small><input id="ak" type="color" style="height:42px"><button class="main" id="asv" style="margin-top:10px">حفظ التعديلات</button></div><h2>غيّر ناديك</h2><div class="grid" id="ac"></div>${CLAIMS_URL?'':'<small>قفل النادي اللي واخده لاعب تاني بيشتغل لما تحط رابط Firebase في CLAIMS_URL.</small>'}`;
  $('an').value=S.cap.n;$('at').value=S.tn||'';$('as').value=S.cap.st;$('ad').value=S.sn||'';$('ab').value=S.cap.bio||'';$('ak').value=/^#[0-9a-f]{6}$/i.test(c.c1)?c.c1:'#c8102e';
  let np=null;$('ap').onchange=e=>{const f=e.target.files[0];if(f)rp(f,d=>np=d)};
- $('asv').onclick=()=>{const n=$('an').value.trim(),st=$('as').value.trim();if(!n||!st)return toast('الاسم والشارع مطلوبين');S.cap.n=n;S.cap.st=st;S.cap.bio=$('ab').value.trim();S.tn=$('at').value.trim();S.sn=$('ad').value.trim();c.c1=$('ak').value;if(np)S.cap.photo=np;save();hub('اتحفظت بياناتك')};
+ $('asv').onclick=async()=>{const n=$('an').value.trim();let st=$('as').value.trim();try{st=await stNorm(st)}catch(e){}if(!n||!st)return toast('الاسم والشارع مطلوبين');S.cap.n=n;S.cap.st=st;S.cap.bio=$('ab').value.trim();S.tn=$('at').value.trim();S.sn=$('ad').value.trim();c.c1=$('ak').value;if(np)S.cap.photo=np;save();hub('اتحفظت بياناتك')};
  const draw=m=>{$('ac').innerHTML=S.clubs.map(x=>{const o=m&&m[x.id],lock=o&&o!==UID,cur=x.id===S.myId;return`<button data-id="${x.id}" ${lock||cur?'disabled':''} style="${cur?'background:var(--sign);color:#1b2420;opacity:1':''}">${crest(x,36)}<span>${x.n}</span><small>${cur?'ناديك':lock?'🔒 محجوز':''}</small></button>`}).join('')};
  draw(null);claimsGet(c.lg).then(draw);
  $('ac').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(!confirm('تنتقل لنادي '+cb(b.dataset.id).n+'؟'))return;
@@ -790,9 +791,16 @@ const tcard=(id,u)=>`<div class="card">${thead(u)}<div class="row" style="margin
 const shareH=(link,txt)=>`<div class="card"><b>ابعت اللينك لصاحبك:</b><a class="lnk" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt+'\n'+link)}" style="margin-top:6px">📲 ابعت على واتساب</a><button class="dark" style="width:100%;margin-top:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(link)}');toast('اتنسخ ✅')">📋 انسخ اللينك</button></div>`;
 const champH=c=>`<div class="card gold pl">${pic(c,64)}<div><b>🏆 بطل ${c.k==='l'?'الدوري':'الكأس'}: ${esc(c.tname)}</b><br><b style="font-size:18px">${esc(c.n)}</b><br><small style="color:#1b2420">فريق ${esc(c.tn||'-')} · ${esc(c.st)}</small></div></div>`;
 /* الشوارع */
-const stList=async()=>{const cs=await fj('streets')||{};return[...STREETS.map(s=>{const[n,a]=s.split(' - ');return{n,a:a||'العجمي'}}),...Object.values(cs).filter(x=>x&&x.n&&x.a)]};
+/* مطابقة أسماء المناطق: همزة/ة/ه/ى/ي/ال/مسافات + فرق حرف أو حرفين = نفس المنطقة */
+const arN=t=>String(t||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\u0621]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\u0600-\u06FFa-z0-9 ]/gi,' ').toLowerCase().replace(/\s+/g,' ').trim();
+const arK=t=>arN(t).replace(/(^| )ال/g,'$1').replace(/ /g,'');
+const arLev=(a,b)=>{if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const arSame=(a,b)=>{const x=arK(a),y=arK(b);if(!x||!y)return false;if(x===y)return true;if((x.match(/\d+/g)||[]).join('-')!==(y.match(/\d+/g)||[]).join('-'))return false;const m=Math.max(x.length,y.length),lim=m>=6?2:m>=4?1:0;return lim>0&&Math.abs(x.length-y.length)<=lim&&arLev(x,y)<=lim};
+const stList=async()=>{const cs=await fj('streets')||{};const all=[...STREETS.map(s=>{const[n,a]=s.split(' - ');return{n,a:a||'العجمي'}}),...Object.values(cs).filter(x=>x&&x.n&&x.a).sort((p,q)=>(p.t||0)-(q.t||0))];
+ const reps=[],seen={},out=[];for(const x of all){let r=reps.find(a=>arSame(a,x.a));if(!r){r=x.a;reps.push(r)}const k=arK(r)+'|'+arK(x.n);if(seen[k])continue;seen[k]=1;out.push({...x,a:r})}return out};
+async function stNorm(v){v=String(v||'').trim();if(!v)return v;const L=await stList(),i=v.lastIndexOf(' - ');if(i>0){const n=v.slice(0,i).trim(),a=v.slice(i+3).trim(),e=L.find(x=>arSame(x.a,a));return n+' - '+(e?e.a:a)}const e=L.find(x=>arK(x.n)===arK(v));return e?e.n+' - '+e.a:v}
 const stForm=()=>`<details class="card"><summary>🔎 مش لاقي شارعك؟ ضيفه</summary><input class="ns" maxlength="30" placeholder="اسم الشارع" style="margin-top:6px"><input class="na" maxlength="24" placeholder="المنطقة (زي أبو يوسف أو الهانوفيل)" style="margin-top:6px"><button class="dark nsb" style="width:100%;margin-top:6px">ضيف الشارع</button></details>`;
-function bindSt(r,done){const b=r.querySelector('.nsb');if(!b)return;b.onclick=async()=>{const n=r.querySelector('.ns').value.trim(),a=r.querySelector('.na').value.trim();if(n.length<2||a.length<2)return toast('اكتب اسم الشارع والمنطقة');b.disabled=true;await fj('streets/s'+hs(n+a),'PUT',{n,a,t:Date.now()});b.disabled=false;toast('اتضاف الشارع ✅');done&&done(n,a)}}
+function bindSt(r,done){const b=r.querySelector('.nsb');if(!b)return;b.onclick=async()=>{let n=r.querySelector('.ns').value.trim(),a=r.querySelector('.na').value.trim();if(n.length<2||a.length<2)return toast('اكتب اسم الشارع والمنطقة');b.disabled=true;const L=await stList(),ex=L.find(x=>arSame(x.a,a)),ar=ex?ex.a:a,du=L.find(x=>x.a===ar&&arK(x.n)===arK(n));if(du)n=du.n;else await fj('streets/s'+hs(n+ar),'PUT',{n,a:ar,t:Date.now()});b.disabled=false;toast(du?'الشارع موجود في '+ar+' ✅':ex&&ex.a!==a?'اتضاف الشارع في منطقة '+ar+' ✅':'اتضاف الشارع ✅');done&&done(n,ar)}}
 $('stl').insertAdjacentHTML('afterend','<div id="stf">'+stForm()+'</div>');
 bindSt($('stf'),(n,a)=>{$('st').value=n+' - '+a;$('st').dispatchEvent(new Event('input',{bubbles:true}));$('stl').insertAdjacentHTML('beforeend',`<option value="${esc(n+' - '+a)}">`)});
 stList().then(l=>{$('stl').innerHTML=l.map(x=>`<option value="${esc(x.n+' - '+x.a)}">`).join('')});
@@ -1058,7 +1066,7 @@ $('s-reg').querySelector('h1').insertAdjacentHTML('afterend','<details class="ca
 $('lb').onclick=async()=>{$('lb').disabled=true;const e=await login($('ln').value,$('lp').value);$('lb').disabled=false;if(e)alert(e)};
 $('cn').insertAdjacentHTML('afterend','<h2>كلمة السر (تدخل بيها من أي موبايل)</h2><input id="cp" type="password" maxlength="30" autocomplete="new-password">');
 $('st').insertAdjacentHTML('afterend','<button type="button" class="dark" id="sp" style="width:100%;margin-top:6px">📍 اختار من الشوارع</button>');$('sp').onclick=()=>stPick($('st'));
-const g0=$('go').onclick;$('go').onclick=async()=>{const n=$('cn').value.trim(),p=$('cp').value;if(n&&p.length<4)return alert('كلمة السر 4 حروف أو أرقام على الأقل');if(n){const a=await fj('acc/'+await accK(n)+'/pw');if(a)return alert('الاسم ده عنده حساب. سجّل دخول أو غيّر الاسم')}await g0();if(S&&S.myId&&n&&p&&!await mkAcc(n,p))alert('اللعبة اتحفظت على الموبايل بس، الحساب ما اتعملش (النت أو قواعد Firebase)')};
+const g0=$('go').onclick;$('go').onclick=async()=>{try{$('st').value=await stNorm($('st').value)}catch(e){}const n=$('cn').value.trim(),p=$('cp').value;if(n&&p.length<4)return alert('كلمة السر 4 حروف أو أرقام على الأقل');if(n){const a=await fj('acc/'+await accK(n)+'/pw');if(a)return alert('الاسم ده عنده حساب. سجّل دخول أو غيّر الاسم')}await g0();if(S&&S.myId&&n&&p&&!await mkAcc(n,p))alert('اللعبة اتحفظت على الموبايل بس، الحساب ما اتعملش (النت أو قواعد Firebase)')};
 const accCard=()=>ACC?`<div class="card"><b>☁️ حسابك: ${esc(ACC.n)}</b><p>تقدمك بيتحفظ لوحده. ادخل من أي موبايل بالاسم وكلمة السر.</p><button class="dark" id="lo" style="width:100%">تسجيل خروج</button></div>`:`<div class="card"><b>☁️ اعمل حساب</b><p>عشان تدخل من أي موبايل من غير نسخ ولصق.</p><input id="a1" maxlength="20" value="${esc(S.cap.n)}"><input id="a2" type="password" placeholder="كلمة سر (4+)" style="margin-top:6px"><button class="main" id="a3" style="margin-top:6px">إنشاء الحساب</button></div>`;
 function accBind(){if($('lo'))$('lo').onclick=async()=>{if(!confirm('تسجّل خروج؟ ترجع بالاسم وكلمة السر.'))return;await fj('acc/'+ACC.k+'/s','PUT',localStorage.getItem('captain-v3'));['captain-v3','captain-uid','hw-acc','hw-pend'].forEach(k=>localStorage.removeItem(k));location.reload()};
  if($('a3'))$('a3').onclick=async()=>{const n=$('a1').value.trim(),p=$('a2').value;if(n.length<2||p.length<4)return toast('الاسم حرفين+ وكلمة السر 4+');if(await fj('acc/'+await accK(n)+'/pw'))return toast('الاسم ده مستخدم');toast(await mkAcc(n,p)?'اتعمل الحساب ✅':'ما اتحفظش، جرّب تاني');vAccount()}}
@@ -1102,11 +1110,13 @@ const gTeam=()=>{const c=me();return{n:c.n,c1:c.c1,c2:c.c2,o:OV(),pl:gRos(myXI()
 function gmv(p,dx,dy,sp,dt){const l=Math.hypot(dx,dy);if(l>.15&&Math.abs(dx)>.1)p.fx=dx>0?1:-1;if(l>1){dx/=l;dy/=l}p.vx=dx*sp;p.vy=dy*sp;p.x=cl(p.x+p.vx*dt,6,FL-6);p.y=cl(p.y+p.vy*dt,6,GWD-6)}
 function ggo(p,tx,ty,sp,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;gmv(p,dx/d,dy/d,sp*Math.min(1,d/12),dt)}
 function gnear(s,ex){let r=-1,bd=1e9;for(const q of GM.p)if(q.t===s&&q.k&&q.i!==ex&&!q.fl){const d=Math.hypot(q.x-GM.b.x,q.y-GM.b.y);if(d<bd){bd=d;r=q.i}}return r}
-function gtake(q){const b=GM.b;b.o=q;b.sg=0;b.og=0;b.kc=q;b.fire=0;b.vx=b.vy=b.vz=0}
-function gk(p,dx,dy,sp,vz){const l=Math.hypot(dx,dy)||1,b=GM.b;b.o=null;b.sg=0;b.kc=p;b.kt=.3;p.kt=.25;b.vx=dx/l*sp;b.vy=dy/l*sp;b.vz=vz||0;b.x=cl(p.x+dx/l*12,2,FL-2);b.y=cl(p.y+dy/l*12,2,GWD-2)}
-function gpass(c,I){let best=null,bs=-9;const dx=I.x||c.fx,dy=I.y||0,dl=Math.hypot(dx,dy)||1;
- for(const q of GM.p)if(q.t===c.t&&q!==c&&!q.out){const vx=q.x-c.x,vy=q.y-c.y,d=Math.hypot(vx,vy)||1,sc=(vx*dx+vy*dy)/d/dl-d/1400;if(sc>bs){bs=sc;best=q}}
- if(best){const d=Math.hypot(best.x-c.x,best.y-c.y);gk(c,best.x+best.vx*.4-c.x,best.y+best.vy*.4-c.y,cl(d*2.2,220,560),0);if(GM.hum[c.t]&&best.k)GM.c[c.t]=best.i}}
+function gtake(q){const b=GM.b;b.ps=0;b.o=q;b.sg=0;b.og=0;b.kc=q;b.fire=0;b.vx=b.vy=b.vz=0}
+function gk(p,dx,dy,sp,vz){const l=Math.hypot(dx,dy)||1,b=GM.b;b.o=null;b.ps=0;b.sg=0;b.kc=p;b.kt=.3;p.kt=.25;b.vx=dx/l*sp;b.vy=dy/l*sp;b.vz=vz||0;b.x=cl(p.x+dx/l*12,2,FL-2);b.y=cl(p.y+dy/l*12,2,GWD-2)}
+function gpass(c,I){let best=null,bd=1e9;const g=GM,ctl=g.hum[c.t]&&g.c[c.t]===c.i,sx=I.x||0,sy=I.y||0,sl=Math.hypot(sx,sy),aim=ctl&&sl>.5;
+ const mates=g.p.filter(q=>q.t===c.t&&q!==c&&!q.out);
+ const pick=f=>{for(const q of mates){const vx=q.x-c.x,vy=q.y-c.y,d=Math.hypot(vx,vy)||1;if(f&&(vx*sx+vy*sy)/d/sl<.25)continue;if(d<bd){bd=d;best=q}}};
+ if(aim)pick(true);if(!best){bd=1e9;pick(false)}
+ if(best){const d=Math.hypot(best.x-c.x,best.y-c.y);gk(c,best.x+best.vx*.35-c.x,best.y+best.vy*.35-c.y,cl(d*2.1,210,500),0);g.b.ps=1;if(g.hum[c.t]&&best.k)g.c[c.t]=best.i}}
 function gplan(c,gx,ty,sp){const dx=gx-c.x,dy=ty-c.y,l=Math.hypot(dx,dy)||1;
  for(let k=0;k<4;k++){const s=sp*(1+k*.18);let best=null,bd=1e9;
   for(let vz=0;vz<=460;vz+=10){let x=c.x+dx/l*12,z=0,vx=dx/l*s,vv=vz,t=0,ok=0,ld=0;
@@ -1149,7 +1159,7 @@ function gstep(dt){const g=GM,P=g.p,b=g.b;if(g.cut)return;P.forEach(p=>{p.kt-=dt
   const sp=Math.hypot(b.vx,b.vy);if(sp<170)b.fire=0;
   for(const q of P){if(b.kt>0&&q===b.kc)continue;const dx=Math.abs(q.x-b.x),dy=Math.abs(q.y-b.y);
    if(!q.k){if(b.sg){if(q.dv&&q.dv.on&&dx<30&&dy<34&&b.z<64&&!q.dv.h){q.dv.h=1;gfxAdd('hand',b.x,b.y,b.z+4);b.vy+=(Math.random()-.5)*40;gdust(q.x,q.y,5,60)}continue}if(dx<24&&dy<28&&b.z<56&&sp>0){if(sp>520&&Math.random()<(b.fire>0?.08:.3)){b.vx*=-.35;b.vz=70;b.kc=q;b.kt=.3;gfxAdd('hand',b.x,b.y,b.z+4);if(q.dv)q.dv.h=1;gbn(3,1.2);g.sh=Math.max(g.sh||0,.18)}else{gtake(q);if(q.dv){q.dv.h=1;gfxAdd('hand',b.x,b.y,b.z+4);gbn(3,1.2)}}break}continue}
-   if(b.sg)continue;if(dx<13&&dy<16&&b.z<26){if(sp>380){if(q.t!==b.kc.t&&Math.random()<(b.fire>0?.12:.4)){b.vx*=-.4;b.vy*=.5;b.kc=q;b.kt=.2}continue}gtake(q);break}}}}
+   if(b.sg)continue;if(b.ps&&b.z<30&&dx<15&&dy<17){if(q.t===b.kc.t){gtake(q);break}if(Math.random()<.55+q.r/400){gtake(q);break}}if(dx<13&&dy<16&&b.z<26){if(sp>380){if(q.t!==b.kc.t&&Math.random()<(b.fire>0?.12:.4)){b.vx*=-.4;b.vy*=.5;b.kc=q;b.kt=.2}continue}gtake(q);break}}}}
 const gsend=()=>{const g=GM,b=g.b;return[Math.ceil(g.tl),g.sc[0],g.sc[1],g.fr>0?1:0,~~b.x,~~b.y,~~b.z,b.o?b.o.i:-1,g.c[0],g.c[1],g.over?1:0,g.mm>0?g.mi:0].concat(g.p.flatMap(p=>[~~p.x,~~p.y,(p.fx>0?1:0)+(p.kt>0?2:0)+(p.dv&&p.dv.on?4:0)+(p.fl?8:0)+(p.sl?16:0)])).concat([g.bn&&g.bn.t>0?g.bn.c:0,~~g.p[g.c[0]].en,~~g.p[g.c[1]].en,(b.fire>0?1:0)+(g.sl>0?2:0)+(g.sh>0?4:0),g.st?g.st.k:0]).join(',')};
 function gapply(v){const g=GM;if(!g)return;const a=v.split(',').map(Number),b=g.b,f=!g.got;g.got=1;g.tl=a[0];g.sc=[a[1],a[2]];g.fr=a[3]?1:0;b.tx=a[4];b.ty=a[5];b.z=a[6];g.c=[a[8],a[9]];g.mm=a[11]?1:0;g.mi=a[11];g.bn=a[42]?{c:a[42],t:1}:null;if(g.p[g.c[0]])g.p[g.c[0]].en=a[43]>=0?a[43]:100;if(g.p[g.c[1]])g.p[g.c[1]].en=a[44]>=0?a[44]:100;g.fxf=a[45]||0;g.st=a[46]?{k:a[46]}:null;g.p.forEach((p,i)=>{p.tx=a[12+i*3];p.ty=a[13+i*3];const fl=a[14+i*3];p.fx=fl&1?1:-1;p.kt=fl&2?.2:0;p.dv=fl&4?(p.dv||{on:1,t:0,T:.8,d:1,w:0}):null;p.fl=fl&8?(p.fl||{t:0,T:1.4,d:1,air:.5,big:true}):null;p.sl=fl&16?(p.sl||{t:0,T:.6,d:p.fx}):null;if(f){p.x=p.tx;p.y=p.ty}});if(f){b.x=b.tx;b.y=b.ty}if(a[10]&&!g.fin)gfin()}
 const pr=(X,Y,Z)=>{const g=GM,s=.78+.42*Y/GWD;return[CW/2+((g.me?FL-X:X)-g.cam-VW/2)*1.25*s,128+Y/GWD*262-Z*1.45*s,s]};
@@ -2069,6 +2079,10 @@ return`<svg viewBox="0 0 200 200">${A}<path d="M30 200Q38 140 100 138Q162 140 17
 const gc=window.gcutStart;window.gcutStart=function(c,k,goal,q){const r=gc.apply(this,arguments);try{const f=$$('fan');if(f&&f.classList.contains('on')){const mine=GM.hum&&GM.hum[c.t],ch=goal?!!mine:false;const msg=goal?(mine?['الجمهور اتجنن! 🔥','جون جامد يا كابتن!','الدنيا ولعت!'][Math.random()*3|0]:['يا ساتر! جون خرافي!','مصدوم من الجون ده!','ماينفعش كدا!'][Math.random()*3|0]):['يا ساتر! العارضة!','كانت جوه!','إزاي دي ماتدخلش؟!'][Math.random()*3|0];
 f.innerHTML=fanSvg(ch,SK[Math.random()*5|0],SH[Math.random()*5|0])+'<div class="fc">'+msg+'</div>';f.classList.toggle('sh',!ch)}}catch(e){}return r};
 }catch(e){console.error(e)}})();
+</script>
+<script>
+(()=>{const add=i=>{if(i.dataset.eye)return;i.dataset.eye=1;const w=document.createElement('span');w.className='pw';w.style.marginTop=i.style.marginTop;i.style.marginTop='0';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='eye';b.textContent='👁️';b.setAttribute('aria-label','إظهار كلمة السر');b.onclick=()=>{const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁️';b.setAttribute('aria-label',sh?'إخفاء كلمة السر':'إظهار كلمة السر')};w.appendChild(b)};
+const run=()=>document.querySelectorAll('input[type=password]:not([data-eye])').forEach(add);let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 </body>
 </html>
