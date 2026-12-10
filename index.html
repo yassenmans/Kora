@@ -2011,5 +2011,64 @@ window.gcutStart=function(c,k,goal,q){const r=gs0.apply(this,arguments);try{if(g
 window.gcutEnd=function(){hide();return ge0.apply(this,arguments)};
 }catch(e){console.error(e)}})();
 </script>
+<style>
+#fan{inset:0!important;margin:0!important;width:auto!important;height:auto!important;border-radius:0!important;border:0!important;justify-content:center!important;background:radial-gradient(circle at 50% 40%,var(--f1) 0,#05070f 82%)!important;box-shadow:none!important}
+#fan svg{width:min(62%,330px);max-height:78%;animation:fz 1.8s ease-out both;filter:drop-shadow(0 10px 18px #000a)}@keyframes fz{from{transform:scale(.55) translateY(30px);opacity:0}25%{opacity:1}to{transform:scale(1.12)}}
+#fan .fc{position:absolute;bottom:8%;width:auto;border-radius:999px;padding:5px 18px;font:800 16px Cairo;background:#000b;border:2px solid #fff6}
+#fan.sh svg{animation:fz 1.8s ease-out both,fsh .1s .4s infinite alternate}@keyframes fsh{to{translate:4px 0}}
+#cel2{position:absolute;left:0;right:0;top:30%;z-index:8;text-align:center;pointer-events:none;font:800 20px Cairo;color:#fde047;text-shadow:0 2px 8px #000;animation:c2 1.7s ease-out both}#cel2 i{display:block;font-style:normal;font-size:56px}@keyframes c2{from{transform:scale(.4);opacity:0}20%{transform:scale(1.15);opacity:1}to{opacity:0;transform:translateY(-30px)}}
+#wm{position:fixed;inset:0;z-index:80;background:#050810e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:Cairo,sans-serif;color:#fff;text-align:center;padding:16px;direction:rtl}
+#wm h2{margin:0;font-size:22px;color:#fde047}#ww{position:relative;width:min(86vw,330px);aspect-ratio:1}#wc{width:100%;height:100%;display:block}
+#wp{position:absolute;left:50%;top:-6px;width:0;height:0;margin-left:-15px;border:15px solid transparent;border-top:34px solid #ef4444;filter:drop-shadow(0 3px 5px #000);z-index:2}
+#wr{min-height:44px;font-weight:800;font-size:16px}#wm button{font:800 15px Cairo;border-radius:999px;padding:10px 22px;border:0}#wm .go{background:linear-gradient(#fde68a,#f59e0b);color:#1b1305;box-shadow:0 4px 14px #f59e0b66}#wm .gx{background:#ffffff1f;color:#fff}
+</style>
+<script>
+(()=>{try{
+const D=()=>new Date().toDateString(),$$=id=>document.getElementById(id);
+/* ===== عجلة الحظ ===== */
+const TT=['🥇 ملك الشارع','⚡ صاروخ العجمي','👑 سفاح العجمي','🧠 المدرب الذكي','🔥 نجم الموسم','🛡️ حارس الحارة'];
+const PR=[['💰','250',22,'#2563eb'],['💰','500',18,'#16a34a'],['💰','1000',8,'#f59e0b'],['🎰','2500',2,'#dc2626'],['💎','3 جواهر',15,'#9333ea'],['⚡','10 ماتشات',15,'#0891b2'],['🏷️','لقب',12,'#db2777'],['⚽','لاعب',8,'#ea580c']];
+let rot=0,busy=0;
+const draw=()=>{const c=$$('wc'),x=c.getContext('2d'),S0=c.width,R=S0/2,a=Math.PI*2/8;x.clearRect(0,0,S0,S0);x.save();x.translate(R,R);
+x.shadowColor='#000';x.shadowBlur=22;x.beginPath();x.arc(0,0,R-8,0,7);x.fillStyle='#b45309';x.fill();x.shadowBlur=0;
+x.rotate(rot*Math.PI/180);
+PR.forEach((p,i)=>{const s=i*a-Math.PI/2;x.beginPath();x.moveTo(0,0);x.arc(0,0,R-26,s,s+a);x.closePath();const g=x.createRadialGradient(0,0,20,0,0,R-26);g.addColorStop(0,p[3]);g.addColorStop(1,p[3]+'aa');x.fillStyle=g;x.fill();x.strokeStyle='#fde68a';x.lineWidth=2;x.stroke();
+x.save();x.rotate(s+a/2);x.textAlign='center';x.fillStyle='#fff';x.font='34px serif';x.fillText(p[0],R*.64,10);x.font='800 15px Cairo,sans-serif';x.shadowColor='#000';x.shadowBlur=4;x.fillText(p[1],R*.64,32);x.restore()});
+for(let i=0;i<16;i++){const t=i*Math.PI/8;x.beginPath();x.arc(Math.cos(t)*(R-17),Math.sin(t)*(R-17),4.5,0,7);x.fillStyle=i%2?'#fff':'#fde047';x.shadowColor='#fde047';x.shadowBlur=8;x.fill()}
+x.restore();x.beginPath();x.arc(R,R,26,0,7);const h=x.createRadialGradient(R-6,R-6,2,R,R,26);h.addColorStop(0,'#fff7c2');h.addColorStop(1,'#d97706');x.fillStyle=h;x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.font='22px serif';x.textAlign='center';x.fillText('⚽',R,R+8)};
+const pick=()=>{let t=PR.reduce((s,p)=>s+p[2],0),r=Math.random()*t;for(let i=0;i<8;i++){r-=PR[i][2];if(r<=0)return i}return 0};
+const award=i=>{const m=me();switch(i){case 0:S.coins+=250;return'💰 كسبت 250 عملة';case 1:S.coins+=500;return'💰 كسبت 500 عملة';case 2:S.coins+=1000;return'💰 كسبت 1000 عملة!';case 3:S.coins+=2500;return'🎰 الجاكبوت! 2500 عملة!!';case 4:S.gems+=3;return'💎 كسبت 3 جواهر';case 5:S.mt+=10;return'⚡ كسبت 10 ماتشات';
+case 6:{S.titles=S.titles||[];const l=TT.filter(t=>!S.titles.includes(t)),t=l.length?l[Math.floor(Math.random()*l.length)]:TT[Math.floor(Math.random()*TT.length)];if(!S.titles.includes(t))S.titles.push(t);S.ttl=t;return'🏷️ لقب جديد: '+t}
+default:{const pool=[];S.clubs.forEach(c=>{if(c.id!==S.myId&&c.players)c.players.forEach(p=>{if(p.r>=68&&!m.players.some(y=>nrm(y.n)===nrm(p.n)))pool.push([c,p])})});if(!pool.length){S.coins+=800;return'💰 كسبت 800 عملة'}pool.sort((a,b)=>b[1].r-a[1].r);const k=pool[Math.floor(Math.random()*Math.min(pool.length,Math.max(3,pool.length*.25|0)))];k[0].players=k[0].players.filter(y=>y.id!==k[1].id);m.players.push(k[1]);S.ms.buys++;return'⚽ لاعب جديد في فريقك: '+k[1].n+' ('+k[1].r+')'}}};
+const ease=t=>1-Math.pow(1-t,4);
+window.openWheel=function(){if(!S||!S.myId)return;if($$('wm'))return;const free=S.wheel!==D();
+const m=document.createElement('div');m.id='wm';m.innerHTML='<h2>🎡 عجلة الحظ</h2><div id="ww"><div id="wp"></div><canvas id="wc" width="660" height="660"></canvas></div><div id="wr">'+(S.ttl?'لقبك: '+S.ttl:'')+'</div><div style="display:flex;gap:8px"><button class="go" id="wg"></button><button class="gx" id="wx">إغلاق</button></div>';document.body.appendChild(m);
+const bt=$$('wg'),set=()=>{const f=S.wheel!==D();bt.textContent=f?'🎡 لف (مجانًا)':'🎡 لفّة بـ 💎 2';bt.disabled=busy};set();draw();
+$$('wx').onclick=()=>{if(busy)return;m.remove();try{hub()}catch(e){}};
+bt.onclick=()=>{if(busy)return;const f=S.wheel!==D();if(!f){if(S.gems<2)return toast('محتاج 💎 2 للفّة إضافية');S.gems-=2}else S.wheel=D();
+busy=1;bt.disabled=true;$$('wr').textContent='...';const i=pick(),start=rot%360,end=360*6-(i*45+22.5)+(Math.random()*24-12)-0,from=start,tot=end+(360-start)%360;let t0=null,last=-1;
+const stepf=ts=>{if(t0===null)t0=ts;const k=Math.min(1,(ts-t0)/5200);rot=from+(tot-from)*ease(k);const seg=Math.floor(rot/45);if(seg!==last){last=seg;try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}draw();
+if(k<1)requestAnimationFrame(stepf);else{busy=0;rot=rot%360;const msg=award(i);save();$$('wr').innerHTML='<span style="color:#fde047;font-size:18px">'+msg+'</span>';try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}set();}};requestAnimationFrame(stepf)}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x="wh"]');if(b){e.stopPropagation();e.preventDefault();openWheel()}},true);
+const hb=window.hub;window.hub=function(){const r=hb.apply(this,arguments);try{const b=$$('capCard')&&$$('capCard').querySelector('b');if(b&&S.ttl&&!b.dataset.t){b.dataset.t=1;b.insertAdjacentHTML('beforeend',' <small>'+S.ttl+'</small>')}}catch(e){}return r};
+/* ===== سجل الماتشات + تاريخ المواجهات ===== */
+const CE=['🕺 رقصة','🤸 شقلبة','🙏 سجدة شكر','🤫 صمت','⚡ سرعة البرق','🚀 صاروخ'];
+const vh=window.vHist;window.vHist=function(){vh.apply(this,arguments);try{const h=S.h||[];if(!h.length)return;const o={};h.forEach(x=>{const k=o[x.opp]=o[x.opp]||{w:0,d:0,l:0,gf:0,ga:0};k[x.res==='فوز'?'w':x.res==='تعادل'?'d':'l']++;k.gf+=x.gf;k.ga+=x.ga});
+let st=0,bs=0;h.forEach(x=>{st=x.res==='فوز'?st+1:0;bs=Math.max(bs,st)});const bw=h.reduce((a,x)=>x.gf-x.ga>(a?a.gf-a.ga:-9)?x:a,null);
+const rows=Object.entries(o).sort((a,b)=>(b[1].w+b[1].d+b[1].l)-(a[1].w+a[1].d+a[1].l)).slice(0,8).map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.w}-${v.d}-${v.l}</td><td>${v.gf}:${v.ga}</td></tr>`).join('');
+const ci=+localStorage.getItem('hw-cel')||0;
+$('body').insertAdjacentHTML('afterbegin',`<div class="card"><b>⚔️ تاريخ مواجهاتك</b><p>أطول سلسلة فوز: ${bs} · أكبر فوز: ${bw?bw.gf+'-'+bw.ga+' ضد '+esc(bw.opp):'-'}</p><table><tr><th></th><th>ف-ت-خ</th><th>أهداف</th></tr>${rows}</table><button id="celb" style="width:100%;margin-top:8px">🎉 احتفالك بالجون: ${ci?CE[ci-1]:'عشوائي'} (دوس للتغيير)</button></div>`);
+$('celb').onclick=()=>{const n=((+localStorage.getItem('hw-cel')||0)+1)%(CE.length+1);localStorage.setItem('hw-cel',n);$('celb').textContent='🎉 احتفالك بالجون: '+(n?CE[n-1]:'عشوائي')+' (دوس للتغيير)'}}catch(e){console.error(e)}};
+/* ===== احتفال الجون ===== */
+const gg=window.ggoal;window.ggoal=function(s){const r=gg.apply(this,arguments);try{if(GM&&GM.hum&&GM.hum[s]){const ci=+localStorage.getItem('hw-cel')||0,k=ci?ci-1:Math.floor(Math.random()*CE.length),t=CE[k].split(' '),d=document.createElement('div');d.id='cel2';d.innerHTML='<i>'+t[0]+'</i>'+t.slice(1).join(' ');$$('pw').appendChild(d);setTimeout(()=>d.remove(),1800)}}catch(e){}return r};
+/* ===== كاميرا الجمهور السينمائية ===== */
+const SK=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'],SH=['#e11d48','#2563eb','#16a34a','#f59e0b','#9333ea'];
+const fanSvg=(ch,sk,sh)=>{const A=ch?`<path d="M42 175Q12 120 34 66" stroke="${sk}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M158 175Q188 120 166 66" stroke="${sk}" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="34" cy="62" r="11" fill="${sk}"/><circle cx="166" cy="62" r="11" fill="${sk}"/>`:`<path d="M42 175Q16 130 60 84" stroke="${sk}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M158 175Q184 130 140 84" stroke="${sk}" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="62" cy="80" r="11" fill="${sk}"/><circle cx="138" cy="80" r="11" fill="${sk}"/>`;
+const F=ch?`<path d="M76 90Q84 80 94 90M106 90Q116 80 124 90" stroke="#222" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M76 108Q100 142 124 108Z" fill="#7f1d1d"/><path d="M82 108H118V115H82Z" fill="#fff"/>`:`<path d="M74 70L92 76M126 70L108 76" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"/><circle cx="84" cy="90" r="10" fill="#fff"/><circle cx="116" cy="90" r="10" fill="#fff"/><circle cx="84" cy="91" r="4" fill="#222"/><circle cx="116" cy="91" r="4" fill="#222"/><ellipse cx="100" cy="122" rx="10" ry="15" fill="#7f1d1d"/>`;
+return`<svg viewBox="0 0 200 200">${A}<path d="M30 200Q38 140 100 138Q162 140 170 200Z" fill="${sh}"/><rect x="68" y="130" width="64" height="15" rx="7" fill="#fde047"/><circle cx="100" cy="90" r="42" fill="${sk}"/><path d="M58 82Q58 42 100 44Q142 42 142 82Q122 62 100 64Q78 62 58 82Z" fill="#2b1d14"/>${F}</svg>`};
+const gc=window.gcutStart;window.gcutStart=function(c,k,goal,q){const r=gc.apply(this,arguments);try{const f=$$('fan');if(f&&f.classList.contains('on')){const mine=GM.hum&&GM.hum[c.t],ch=goal?!!mine:false;const msg=goal?(mine?['الجمهور اتجنن! 🔥','جون جامد يا كابتن!','الدنيا ولعت!'][Math.random()*3|0]:['يا ساتر! جون خرافي!','مصدوم من الجون ده!','ماينفعش كدا!'][Math.random()*3|0]):['يا ساتر! العارضة!','كانت جوه!','إزاي دي ماتدخلش؟!'][Math.random()*3|0];
+f.innerHTML=fanSvg(ch,SK[Math.random()*5|0],SH[Math.random()*5|0])+'<div class="fc">'+msg+'</div>';f.classList.toggle('sh',!ch)}}catch(e){}return r};
+}catch(e){console.error(e)}})();
+</script>
 </body>
 </html>
