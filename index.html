@@ -2372,7 +2372,7 @@ main{max-width:480px;padding-left:max(14px,env(safe-area-inset-left));padding-ri
 const el=document.getElementById('msb'),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
 if(el&&d)Object.defineProperty(el,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){if(this._h!==v){this._h=v;d.set.call(this,v)}}});
 /* كانفس بتفضّي المعالج وبدون شفافية (أخف) */
-const cv=document.getElementById('pc');if(cv)cv.getContext('2d',{alpha:false,desynchronized:true});
+
 /* منع الزووم والسحب أثناء اللعب */
 const pl=document.getElementById('s-pl');
 ['gesturestart','dblclick'].forEach(n=>document.addEventListener(n,e=>{if(pl&&pl.classList.contains('on'))e.preventDefault()},{passive:false}));
@@ -2385,18 +2385,35 @@ pl&&pl.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 <script>
 (()=>{try{
 const R=document.documentElement;
-function kfit(){const W=innerWidth,H=innerHeight,h=Math.min(W,H);let k=h/400;k=Math.max(.85,Math.min(1.5,k));R.style.setProperty('--k',k.toFixed(2))}
+let lk='';function kfit(){const W=innerWidth,H=innerHeight,h=Math.min(W,H);let k=h/400;k=Math.max(.85,Math.min(1.5,k)).toFixed(2);if(k!==lk){lk=k;R.style.setProperty('--k',k)}}
 kfit();['resize','orientationchange'].forEach(n=>addEventListener(n,()=>setTimeout(kfit,80)));setInterval(kfit,1500);
 /* وضع خفيف تلقائي لو الجهاز ضعيف */
 window.HWL=0;const w0=gwx,v0=gvig;gwx=function(){if(!window.HWL)return w0.apply(this,arguments)};gvig=function(){if(!window.HWL)return v0.apply(this,arguments)};
 let fr=0,lt=performance.now(),low=0;
-(function m(t){fr++;if(t-lt>=2000){const f=fr*1000/(t-lt);fr=0;lt=t;if(GM&&!GM.paused&&!GM.cut){if(f<42){if(++low>=2)window.HWL=1}else low=0}requestAnimationFrame(m);return}requestAnimationFrame(m)})(lt);
+(function m(t){fr++;if(t-lt>=2000){const f=fr*1000/(t-lt);fr=0;lt=t;if(GM&&!GM.paused&&!GM.cut){if(f<50){if(++low>=1)window.HWL=1}else low=0}requestAnimationFrame(m);return}requestAnimationFrame(m)})(lt);
 /* الشاشة ما تنطفيش أثناء الماتش */
 let wl=null;const lock=async()=>{try{if(navigator.wakeLock&&GM&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock()});
 const gs=gStart;gStart=function(){window.HWL=0;low=0;const r=gs.apply(this,arguments);lock();return r};
 const gq=gquit;gquit=function(){try{wl&&wl.release();wl=null}catch(e){}return gq.apply(this,arguments)};
 }catch(e){console.error('hw-fit2',e)}})();
+</script>
+
+<script>
+(()=>{try{
+/* 1) الوهج (shadowBlur) والفلتر على كانفس الماتش: أغلى حاجة في الرسم على الموبايل، وبيعمل تعليق وقت الجون */
+const P=CanvasRenderingContext2D.prototype;
+for(const k of ['shadowBlur','filter']){const d=Object.getOwnPropertyDescriptor(P,k);if(!d||!d.set)continue;
+ Object.defineProperty(P,k,{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this)},set(v){if(this.canvas&&this.canvas.id==='pc'){d.set.call(this,k==='filter'?'none':0);return}d.set.call(this,v)}})}
+/* 2) صور اللاعيبة: تصغير مرة واحدة بدل ما تتصغر كل فريم */
+const g0=gimg,HC=new Map();
+gimg=function(u){const im=g0(u);if(!im||!im.naturalWidth||im instanceof HTMLCanvasElement)return im;let c=HC.get(im);if(!c){const sc=Math.min(1,160/Math.min(im.naturalWidth,im.naturalHeight));c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));try{c.getContext('2d').drawImage(im,0,0,c.width,c.height)}catch(e){return im}c.naturalWidth=c.width;c.naturalHeight=c.height;HC.set(im,c)}return c};
+/* 3) الرجوع من المتصفح: صفّر التوقيت وأعد الاتصال */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const g=GM;if(!g)return;g.lt=0;g.acc=0;g.lastPk=0;g.li=0;
+ try{if(g.es){g.es.close();g.es=null}
+  if(g.mode==='guest')g.es=gsub(g.code+'/s',gapply);
+  else if(g.mode==='host')g.es=gsub(g.code+'/i',v=>{const a=v.split(',').map(Number);g.in[1]={x:a[0],y:a[1],p:a[2],s:a[3],w:a[4],q:a[5]||.6,r:a[6]||0,t:a[7]||0};g.li=Date.now();g.hum[1]=true})}catch(e){}});
+}catch(e){console.error('hw-fit3',e)}})();
 </script>
 </body>
 </html>
