@@ -332,7 +332,7 @@ function av(p,c1,s=40){const u=p.img||PH[p.n];
 let S=null,tab='lg',LGc=null,pickId=null;
 try{S=JSON.parse(localStorage.getItem('captain-v3'))}catch(e){}
 const save=()=>{try{localStorage.setItem('captain-v3',JSON.stringify(S))}catch(e){alert('الذاكرة ممتلئة: جرّب صورة أصغر')}cloud()}
-function cloud(){if(!CLAIMS_URL||!S||!S.myId)return;clearTimeout(cloud.t);cloud.t=setTimeout(()=>{const c=S.clubs.find(x=>x.id===S.myId);fetch(`${CLAIMS_URL}/players/${UID}.json`,{method:'PUT',body:JSON.stringify(PAY())}).catch(()=>{})},3000)};
+var KICK=false;function cloud(){if(KICK||!CLAIMS_URL||!S||!S.myId)return;clearTimeout(cloud.t);cloud.t=setTimeout(()=>{const c=S.clubs.find(x=>x.id===S.myId);fetch(`${CLAIMS_URL}/players/${UID}.json`,{method:'PUT',body:JSON.stringify(PAY())}).catch(()=>{})},3000)};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const me=()=>S.clubs.find(c=>c.id===S.myId),cb=id=>S.clubs.find(c=>c.id===id);
 const price=p=>Math.max(60,Math.round(Math.pow(Math.max(0,p.r-50),3)/8*(p.v||1))),capLv=()=>Math.min(10,1+Math.floor(S.ms.wins/3));
@@ -1068,7 +1068,12 @@ async function accFind(n,p){const k0=await accK(n);let a=await fj('acc/'+k0);if(
  for(const x of info){if(!x.n||!x.pw)continue;const xw=arN(x.n).split(' '),ok=arK(x.n)===nk||arSame(x.n,n)||(w.length&&w.every(t=>xw.some(u=>arK(u)===arK(t)||arSame(u,t))));if(!ok)continue;if(x.pw===await sha(x.k+p))return{k:x.k,a:await fj('acc/'+x.k),bad:false};bad=true}
  return bad?{bad:true}:{msg:'مفيش حساب بالاسم ده ('+ks.length+' حساب متسجل). لو لسه ما عملتش حساب، اعمله من جوه اللعبة (الحساب ← اعمل حساب)'}}
 async function login(n,p){const f=await accFind(n,p);if(f.msg)return f.msg;if(f.bad)return'كلمة السر غلط';const k=f.k,a=f.a;if(!a.s)return'الحساب فاضي';localStorage.setItem('captain-v3',a.s);localStorage.setItem('captain-uid',a.uid);localStorage.setItem('hw-acc',JSON.stringify({k,n:a.n}));location.reload()}
-setInterval(async()=>{if(!ACC||!S||!S.myId)return;const v=localStorage.getItem('captain-v3');if(!v||v===ACCL)return;ACCL=v;const r=await fj('acc/'+ACC.k+'/s','PUT',v);if(typeof r!=='string')ACCL=''},5000);
+setInterval(async()=>{if(KICK||!ACC||!S||!S.myId)return;const v=localStorage.getItem('captain-v3');if(!v||v===ACCL)return;ACCL=v;const r=await fj('acc/'+ACC.k+'/s','PUT',v);if(typeof r!=='string')ACCL=''},5000);
+/* ===== لو الحساب اتمسح من قاعدة البيانات: يتطلّع صاحبه ===== */
+async function accAlive(){if(!ACC)return null;try{const r=await fetch(FB+'/acc/'+ACC.k+'/pw.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const v=await r.json();if(v===null)return false;return typeof v==='string'&&v.length>0?true:null}catch(e){return null}}
+async function accKick(){if(KICK)return;KICK=true;clearTimeout(cloud.t);const ks=['captain-v3','captain-uid','hw-acc','hw-pend'],wipe=()=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});wipe();try{alert('حسابك اتمسح من قاعدة البيانات، هتتسجّل خروج.')}catch(e){}wipe();location.reload()}
+async function accCheck(){if(KICK||!ACC)return;if(await accAlive()===false)accKick()}
+accCheck();setInterval(accCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)accCheck()});window.addEventListener('online',accCheck);
 $('s-reg').querySelector('h1').insertAdjacentHTML('afterend','<details class="card" id="lgn"><summary>🔑 عندي حساب: سجّل دخول</summary><input id="ln" placeholder="اسم الحساب" style="margin-top:6px"><input id="lp" type="password" placeholder="كلمة السر" style="margin-top:6px"><button class="main" id="lb" style="margin-top:6px">دخول</button></details>');
 $('lb').onclick=async()=>{$('lb').disabled=true;const e=await login($('ln').value,$('lp').value);$('lb').disabled=false;if(e)alert(e)};
 $('cn').insertAdjacentHTML('afterend','<h2>كلمة السر (تدخل بيها من أي موبايل)</h2><input id="cp" type="password" maxlength="30" autocomplete="new-password">');
@@ -2090,6 +2095,31 @@ f.innerHTML=fanSvg(ch,SK[Math.random()*5|0],SH[Math.random()*5|0])+'<div class="
 <script>
 (()=>{const add=i=>{if(i.dataset.eye)return;i.dataset.eye=1;const w=document.createElement('span');w.className='pw';w.style.marginTop=i.style.marginTop;i.style.marginTop='0';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='eye';b.textContent='👁️';b.setAttribute('aria-label','إظهار كلمة السر');b.onclick=()=>{const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁️';b.setAttribute('aria-label',sh?'إخفاء كلمة السر':'إظهار كلمة السر')};w.appendChild(b)};
 const run=()=>document.querySelectorAll('input[type=password]:not([data-eye])').forEach(add);let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.body,{childList:true,subtree:true});run()})();
+</script>
+<script>
+(()=>{const L=localStorage,$g=i=>document.getElementById(i);
+/* ===== 12) زوايا الكاميرا + إضاءة ===== */
+const M=[['🎥 عامة',1],['🎯 متابعة',1.25],['🔍 قريبة',1.55]];let m=+L.getItem('hw-cam')||0,ox=50,oy=50,sc=1;
+const pc=$g('pc');if(pc){const b=document.createElement('button'),lg=document.createElement('div');
+b.id='camb';b.style.cssText='position:absolute;top:34px;right:10px;z-index:6;width:auto;padding:5px 10px;border-radius:14px;border:0;background:#000a;color:#fff;font:700 12px Cairo';
+lg.style.cssText='position:absolute;inset:0;pointer-events:none';pc.after(lg);$g('pw').appendChild(b);
+const lab=()=>b.textContent=M[m][0];lab();b.onclick=e=>{e.stopPropagation();m=(m+1)%M.length;L.setItem('hw-cam',m);lab();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}};
+b.onpointerdown=e=>e.stopPropagation();
+const cl=(v,a,z)=>Math.max(a,Math.min(z,v));
+const tk=()=>{try{if(GM&&GM.b&&!GM.rot){const bx=GM.me?FL-GM.b.x:GM.b.x,px=cl((bx-GM.cam)/VW,0,1),py=cl(GM.b.y/GWD,0,1);
+ox+=(px*100-ox)*.12;oy+=(py*100-oy)*.12;sc+=(M[m][1]-sc)*.08;
+pc.style.transformOrigin=ox+'% '+oy+'%';pc.style.transform=sc>1.01?'scale('+sc.toFixed(3)+')':'';
+const X=pc.offsetLeft+pc.offsetWidth*px,Y=pc.offsetTop+pc.offsetHeight*py;
+lg.style.background='radial-gradient(circle at '+X+'px '+Y+'px,rgba(255,255,255,.07) 0,transparent 32%,rgba(0,0,0,.38) 100%)'}else{pc.style.transform='';lg.style.background='none'}}catch(e){}requestAnimationFrame(tk)};requestAnimationFrame(tk)}
+/* ===== 11) أوسمة إضافية: هاتريك + سلاسل انتصارات + شباك نضيف ===== */
+const NA=[['ht','🎩 هاتريك (3 أهداف في ماتش)'],['ws3','🔥 3 انتصارات ورا بعض'],['ws5','⚡ 5 انتصارات ورا بعض'],['cs','🧤 ماتش من غير ما تتهز شباكك']];
+const OA=[['g1','⚽ أول جون'],['g10','🔥 10 أهداف'],['g50','🚀 50 هدف'],['w1','🏅 أول فوز'],['w3','🏆 3 انتصارات'],['w10','👑 10 انتصارات'],['b1','🛒 أول صفقة'],['t5','💪 5 تدريبات']];
+const got=()=>{const h=(S&&S.h)||[],r={};r.ht=h.some(x=>{const c={};(x.goals||[]).forEach(g=>{if(g.my)c[g.n]=(c[g.n]||0)+1});return Object.values(c).some(v=>v>=3)});
+let st=0,bs=0;h.forEach(x=>{st=x.res==='فوز'?st+1:0;bs=Math.max(bs,st)});r.ws3=bs>=3;r.ws5=bs>=5;r.cs=h.some(x=>x.ga===0);return r};
+const chk=()=>{try{if(!S||!S.h||!S.h.length)return;const d=JSON.parse(L.getItem('hw-ach2')||'{}'),r=got();let c=0;NA.forEach(a=>{if(!d[a[0]]&&r[a[0]]){d[a[0]]=1;c++;toast('🎖️ وسام جديد: '+a[1])}});if(c){L.setItem('hw-ach2',JSON.stringify(d));try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(_){}}}catch(e){}};
+setInterval(chk,4000);
+const vx=window.vExtra;if(typeof vx==='function')vExtra=function(){const r=vx.apply(this,arguments);try{const d=JSON.parse(L.getItem('hw-ach')||'{}'),e=JSON.parse(L.getItem('hw-ach2')||'{}'),ls=OA.map(a=>(d[a[0]]?'✅ ':'🔒 ')+a[1]).concat(NA.map(a=>(e[a[0]]?'✅ ':'🔒 ')+a[1]));
+$g('body').insertAdjacentHTML('afterbegin','<div class="card"><b>🎖️ أوسمتي ('+ls.filter(x=>x[0]==='✅').length+'/'+ls.length+')</b>'+ls.map(x=>'<p style="margin:4px 0">'+x+'</p>').join('')+'</div>')}catch(x){}return r}})();
 </script>
 </body>
 </html>
