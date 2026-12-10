@@ -174,6 +174,18 @@ table{font-size:13.5px}tr:nth-child(even) td{background:color-mix(in srgb,var(--
 .abt{text-align:center;padding:18px 12px!important}.abt img{width:170px;max-width:60%;border-radius:34px;border:3px solid #f4c20d;box-shadow:0 12px 30px #0006,0 0 30px #f4c20d55}
 .sro{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<style>
+.rseg{display:flex;gap:6px;margin:12px 0}
+.rseg button{flex:1;padding:11px 6px;font-weight:800;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px}
+.rseg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#s-reg.lgm>*:not(.agh):not(.sro):not(.rintro):not(.msg):not(#rseg):not(#lgn){display:none}
+#s-reg:not(.lgm)>#lgn{display:none}
+.lgl{display:block;font-weight:800;margin:10px 0 4px}
+.lerr{color:var(--bad,#c0392b);font-weight:700;margin-top:6px;line-height:1.6}
+.lerr:empty{display:none}
+.lnote{display:block;color:var(--mute);font-size:12.5px;margin-top:4px;line-height:1.5}
+#lgn details{box-shadow:none;background:none;padding:6px 0;margin:8px 0 0}
+</style>
 </head>
 <body>
 <div id="splash"><img id="spl" alt="حواري العجمي"><div class="ld"><i></i></div></div>
@@ -182,8 +194,16 @@ table{font-size:13.5px}tr:nth-child(even) td{background:color-mix(in srgb,var(--
 <section id="s-reg" class="screen">
   <div class="agh"><div class="ags" data-ag="reg"></div><img class="lg" data-logo alt="حواري العجمي"><p class="tg">⚽ كورة الحواري... من العجمي للعالم</p></div>
   <h1 class="sro">حواري العجمي</h1>
-  <p>اختار شارعك، وابني فريقك بلاعيبة حقيقيين، وتحدّى الصحاب وانتصر في الدوري والكأس.</p>
-  <h2>اسمك (الكابتن)</h2><input id="cn" maxlength="20" autocomplete="off">
+  <p class="rintro">اختار شارعك، وابني فريقك بلاعيبة حقيقيين، وتحدّى الصحاب وانتصر في الدوري والكأس.</p>
+  <div class="rseg" role="tablist" id="rseg"><button type="button" role="tab" id="rt-new" class="on" aria-selected="true">🆕 حساب جديد</button><button type="button" role="tab" id="rt-in" aria-selected="false">🔑 عندي حساب</button></div>
+  <form class="card" id="lgn" novalidate>
+    <label class="lgl" for="ln">اسم الحساب</label><input id="ln" name="username" type="text" maxlength="20" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+    <label class="lgl" for="lp">كلمة السر</label><input id="lp" name="password" type="password" maxlength="30" autocomplete="current-password" enterkeyhint="go">
+    <div id="lerr" class="lerr" role="alert" aria-live="polite"></div>
+    <button class="main" id="lb" type="submit" style="margin-top:8px">دخول</button>
+    <details id="lfg"><summary>نسيت كلمة السر؟</summary><p>مفيش استرجاع تلقائي (الحساب بالاسم وكلمة السر بس، من غير إيميل). لو لسه داخل بالحساب على موبايل تاني: افتح <b>الحساب</b> وغيّر كلمة السر من هناك. غير كده اعمل حساب جديد باسم تاني.</p></details>
+  </form>
+  <h2 id="cnh">اسمك (الكابتن)</h2><input id="cn" maxlength="20" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="cnh">
   <h2>شارعك</h2><input id="st" list="stl" maxlength="30" placeholder="اكتب أو اختار" autocomplete="off"><datalist id="stl"></datalist>
   <h2>اسم مميز لفريقك (اختياري)</h2><input id="tn" maxlength="22" autocomplete="off">
   <h2>صورتك (اختياري)</h2><input id="ph" type="file" accept="image/*">
@@ -1100,30 +1120,57 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 /* ===== حسابات سحابية (اسم + كلمة سر) ===== */
 const sha=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}catch(e){return'h'+hs(t)+hs(t+'x')}};
 let ACC=null,ACCL='';try{ACC=JSON.parse(localStorage.getItem('hw-acc'))}catch(e){}
+/* قواعد Firebase المطلوبة (من لوحة التحكم): اقفل قراءة acc نفسها وسيب كل حساب لوحده، عشان محدش يعمل قايمة بكل الحسابات:
+   "acc":{".read":false,"$k":{".read":true,".write":true}} */
+const subtleOK=!!(window.crypto&&crypto.subtle),IT=150000;
 const accK=n=>sha('n|'+n.trim().toLowerCase()).then(x=>x.slice(0,24));
-async function mkAcc(n,p){const k=await accK(n),s=localStorage.getItem('captain-v3'),r=await fj('acc/'+k,'PUT',{n,pw:await sha(k+p),uid:UID,s,t:Date.now()});if(!r||r.error)return false;ACC={k,n};ACCL=s;localStorage.setItem('hw-acc',JSON.stringify(ACC));return true}
-async function accFind(n,p){const k0=await accK(n);let a=await fj('acc/'+k0);if(a===null)return{msg:'مفيش اتصال بالنت أو بقاعدة البيانات'};if(a&&a.error)return{msg:'قاعدة البيانات رافضة القراءة: '+a.error+' (راجع قواعد Firebase)'};if(a&&a.pw)return{k:k0,a,bad:a.pw!==await sha(k0+p)};
- const sh=await fj('acc?shallow=true');if(sh&&sh.error)return{msg:'قاعدة البيانات رافضة القراءة: '+sh.error+' (راجع قواعد Firebase)'};
- const ks=Object.keys(sh||{}).slice(0,150);if(!ks.length)return{msg:'مفيش أي حساب متسجل في قاعدة البيانات لسه. اعمل الحساب من جوه اللعبة (الحساب ← اعمل حساب) على الموبايل اللي عليه تقدمك'};
- const w=arN(n).split(' ').filter(Boolean),nk=arK(n);let bad=false;
- const info=await Promise.all(ks.map(async k=>({k,n:await fj('acc/'+k+'/n'),pw:await fj('acc/'+k+'/pw')})));
- for(const x of info){if(!x.n||!x.pw)continue;const xw=arN(x.n).split(' '),ok=arK(x.n)===nk||arSame(x.n,n)||(w.length&&w.every(t=>xw.some(u=>arK(u)===arK(t)||arSame(u,t))));if(!ok)continue;if(x.pw===await sha(x.k+p))return{k:x.k,a:await fj('acc/'+x.k),bad:false};bad=true}
- return bad?{bad:true}:{msg:'مفيش حساب بالاسم ده ('+ks.length+' حساب متسجل). لو لسه ما عملتش حساب، اعمله من جوه اللعبة (الحساب ← اعمل حساب)'}}
-async function login(n,p){const f=await accFind(n,p);if(f.msg)return f.msg;if(f.bad)return'كلمة السر غلط';const k=f.k,a=f.a;if(!a.s)return'الحساب فاضي';localStorage.setItem('captain-v3',a.s);localStorage.setItem('captain-uid',a.uid);localStorage.setItem('hw-acc',JSON.stringify({k,n:a.n}));location.reload()}
+const accK2=n=>{const a=arK(n);return a?sha('n2|'+a).then(x=>x.slice(0,24)):accK(n)};
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const pbk=async(p,salt,it)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:it},km,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const WEAK=['123456','1234567','12345678','123456789','111111','000000','654321','121212','123123','112233','password','qwerty','abc123','159753','iloveyou','000111'];
+const pwBad=(n,p)=>{if(!p||p.length<6)return'كلمة السر 6 حروف أو أرقام على الأقل';if(/^(.)\1+$/.test(p)||WEAK.includes(p.toLowerCase())||p.toLowerCase()===String(n||'').trim().toLowerCase())return'كلمة السر ضعيفة وسهل تتخمّن، اختار واحدة أصعب';return''};
+const FLK='hw-fl',flGet=()=>{try{return JSON.parse(localStorage.getItem(FLK))||{n:0,t:0}}catch(e){return{n:0,t:0}}},
+ flWait=()=>{const f=flGet();if(f.n<5)return 0;const w=Math.min(30*2**(f.n-5),900)*1000-(Date.now()-f.t);return w>0?Math.ceil(w/1000):0},
+ flBad=()=>{const f=flGet();try{localStorage.setItem(FLK,JSON.stringify({n:f.n+1,t:Date.now()}))}catch(e){}},
+ flOk=()=>{try{localStorage.removeItem(FLK)}catch(e){}};
+const accRead=async path=>{try{const r=await fetch(FB+'/'+path+'.json',{cache:'no-store'});if(!r.ok){console.warn('acc read',r.status);return{err:'net'}}return{v:await r.json()}}catch(e){return{err:'net'}}};
+async function accVerify(a,k,p){if(a.pw2&&a.salt)return a.pw2===await pbk(p,a.salt,a.it||IT);if(a.pw)return a.pw===await sha(k+p);return false}
+async function accTaken(n){for(const x of new Set([await accK2(n),await accK(n)])){const r=await accRead('acc/'+x+'/n');if(r.err)return r.err;if(typeof r.v==='string'&&r.v)return'taken'}return''}
+async function mkAcc(n,p){if(!subtleOK)return false;const k=await accK2(n),s=localStorage.getItem('captain-v3'),salt=newSalt(),r=await fj('acc/'+k,'PUT',{n,pw2:await pbk(p,salt,IT),salt,it:IT,v:2,uid:UID,s,t:Date.now()});if(!r||r.error)return false;ACC={k,n};ACCL=s;localStorage.setItem('hw-acc',JSON.stringify(ACC));try{localStorage.setItem('hw-ln',n)}catch(e){}return true}
+async function accFind(n,p){if(!subtleOK)return{msg:'تسجيل الدخول محتاج تفتح اللعبة من رابط https'};
+ let a=null,k=null;for(const x of new Set([await accK2(n),await accK(n)])){const r=await accRead('acc/'+x);if(r.err)return{msg:'مفيش اتصال بالخدمة دلوقتي، جرّب تاني'};if(r.v&&typeof r.v==='object'&&(r.v.pw2||r.v.pw)){a=r.v;k=x;break}}
+ if(!a){await pbk(p,'0'.repeat(32),IT);return{bad:true}}
+ if(!await accVerify(a,k,p))return{bad:true};return{k,a}}
+async function login(n,p){n=(n||'').trim();if(n.length<2||!p)return'اكتب اسم الحساب وكلمة السر';const w=flWait();if(w)return'حاولت كتير غلط. استنى '+w+' ثانية وجرّب تاني';
+ const f=await accFind(n,p);if(f.msg)return f.msg;if(f.bad){flBad();return'الاسم أو كلمة السر غلط. اكتب الاسم زي ما سجّلته.'}flOk();
+ const k=f.k,a=f.a;if(!a.s)return'الحساب ده لسه فاضي. ادخل بيه الأول من الموبايل اللي عليه تقدمك.';
+ if(!a.pw2){try{const salt=newSalt();await fj('acc/'+k,'PATCH',{pw2:await pbk(p,salt,IT),salt,it:IT,v:2,pw:null})}catch(e){}}
+ localStorage.setItem('captain-v3',a.s);localStorage.setItem('captain-uid',a.uid);localStorage.setItem('hw-acc',JSON.stringify({k,n:a.n}));try{localStorage.setItem('hw-ln',a.n||n)}catch(e){}location.reload()}
 setInterval(async()=>{if(KICK||!ACC||!S||!S.myId)return;const v=localStorage.getItem('captain-v3');if(!v||v===ACCL)return;ACCL=v;const r=await fj('acc/'+ACC.k+'/s','PUT',v);if(typeof r!=='string')ACCL=''},5000);
 /* ===== لو الحساب اتمسح من قاعدة البيانات: يتطلّع صاحبه ===== */
-async function accAlive(){if(!ACC)return null;try{const r=await fetch(FB+'/acc/'+ACC.k+'/pw.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const v=await r.json();if(v===null)return false;return typeof v==='string'&&v.length>0?true:null}catch(e){return null}}
+async function accAlive(){if(!ACC)return null;try{const r=await fetch(FB+'/acc/'+ACC.k+'/n.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const v=await r.json();if(v===null)return false;return typeof v==='string'&&v.length>0?true:null}catch(e){return null}}
 async function accKick(){if(KICK)return;KICK=true;clearTimeout(cloud.t);const ks=['captain-v3','captain-uid','hw-acc','hw-pend'],wipe=()=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});wipe();try{alert('حسابك اتمسح من قاعدة البيانات، هتتسجّل خروج.')}catch(e){}wipe();location.reload()}
 async function accCheck(){if(KICK||!ACC)return;if(await accAlive()===false)accKick()}
 accCheck();setInterval(accCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)accCheck()});window.addEventListener('online',accCheck);
-$('s-reg').querySelector('h1').insertAdjacentHTML('afterend','<details class="card" id="lgn"><summary>🔑 عندي حساب: سجّل دخول</summary><input id="ln" placeholder="اسم الحساب" style="margin-top:6px"><input id="lp" type="password" placeholder="كلمة السر" style="margin-top:6px"><button class="main" id="lb" style="margin-top:6px">دخول</button></details>');
-$('lb').onclick=async()=>{$('lb').disabled=true;const e=await login($('ln').value,$('lp').value);$('lb').disabled=false;if(e)alert(e)};
-$('cn').insertAdjacentHTML('afterend','<h2>كلمة السر (تدخل بيها من أي موبايل)</h2><input id="cp" type="password" maxlength="30" autocomplete="new-password">');
+const lgErr=m=>{const e=$('lerr');if(e)e.textContent=m||''},rerr=(m,id)=>{const e=$('rerr');if(e)e.textContent=m||'';if(m&&id&&$(id))$(id).focus()};
+const rm=lg=>{$('s-reg').classList.toggle('lgm',lg);$('rt-in').classList.toggle('on',lg);$('rt-new').classList.toggle('on',!lg);$('rt-in').setAttribute('aria-selected',String(lg));$('rt-new').setAttribute('aria-selected',String(!lg));lgErr('');rerr('')};
+$('rt-in').onclick=()=>{rm(true);$('ln').focus()};$('rt-new').onclick=()=>rm(false);
+{let l0='';try{l0=localStorage.getItem('hw-ln')||''}catch(e){}if(l0){$('ln').value=l0;rm(true)}}
+$('lgn').addEventListener('submit',async e=>{e.preventDefault();const b=$('lb');if(b.disabled)return;lgErr('');b.disabled=true;const t=b.textContent;b.textContent='جاري الدخول…';let m='';try{m=await login($('ln').value,$('lp').value)}catch(x){console.warn('login',x);m='حصلت مشكلة، جرّب تاني'}b.disabled=false;b.textContent=t;if(m){lgErr(m);$('lp').focus()}});
+$('cn').insertAdjacentHTML('afterend','<h2 id="cph">كلمة السر (تدخل بيها من أي موبايل)</h2><input id="cp" type="password" maxlength="30" autocomplete="new-password" enterkeyhint="go" aria-labelledby="cph"><small class="lnote">6 حروف أو أرقام على الأقل. مفيش استرجاع لو نسيتها، فاحفظها في مكان آمن.</small>');
+$('go').insertAdjacentHTML('beforebegin','<div id="rerr" class="lerr" role="alert" aria-live="polite"></div>');
 $('st').insertAdjacentHTML('afterend','<button type="button" class="dark" id="sp" style="width:100%;margin-top:6px">📍 اختار من الشوارع</button>');$('sp').onclick=()=>stPick($('st'));
-const g0=$('go').onclick;$('go').onclick=async()=>{try{$('st').value=await stNorm($('st').value)}catch(e){}const n=$('cn').value.trim(),p=$('cp').value;if(n&&p.length<4)return alert('كلمة السر 4 حروف أو أرقام على الأقل');if(n){const a=await fj('acc/'+await accK(n)+'/pw');if(a)return alert('الاسم ده عنده حساب. سجّل دخول أو غيّر الاسم')}await g0();if(S&&S.myId&&n&&p&&!await mkAcc(n,p))alert('اللعبة اتحفظت على الموبايل بس، الحساب ما اتعملش (النت أو قواعد Firebase)')};
-const accCard=()=>ACC?`<div class="card"><b>☁️ حسابك: ${esc(ACC.n)}</b><p>تقدمك بيتحفظ لوحده. ادخل من أي موبايل بالاسم وكلمة السر.</p><button class="dark" id="lo" style="width:100%">تسجيل خروج</button></div>`:`<div class="card"><b>☁️ اعمل حساب</b><p>عشان تدخل من أي موبايل من غير نسخ ولصق.</p><input id="a1" maxlength="20" value="${esc(S.cap.n)}"><input id="a2" type="password" placeholder="كلمة سر (4+)" style="margin-top:6px"><button class="main" id="a3" style="margin-top:6px">إنشاء الحساب</button></div>`;
-function accBind(){if($('lo'))$('lo').onclick=async()=>{if(!confirm('تسجّل خروج؟ ترجع بالاسم وكلمة السر.'))return;await fj('acc/'+ACC.k+'/s','PUT',localStorage.getItem('captain-v3'));['captain-v3','captain-uid','hw-acc','hw-pend'].forEach(k=>localStorage.removeItem(k));location.reload()};
- if($('a3'))$('a3').onclick=async()=>{const n=$('a1').value.trim(),p=$('a2').value;if(n.length<2||p.length<4)return toast('الاسم حرفين+ وكلمة السر 4+');if(await fj('acc/'+await accK(n)+'/pw'))return toast('الاسم ده مستخدم');toast(await mkAcc(n,p)?'اتعمل الحساب ✅':'ما اتحفظش، جرّب تاني');vAccount()}}
+const g0=$('go').onclick;$('go').onclick=async()=>{rerr('');try{$('st').value=await stNorm($('st').value)}catch(e){}const n=$('cn').value.trim(),p=$('cp').value;
+ if(n){const bad=pwBad(n,p);if(bad)return rerr(bad,'cp');if(await accTaken(n)==='taken')return rerr('الاسم ده عنده حساب. سجّل دخول أو غيّر الاسم','cn')}
+ await g0();if(S&&S.myId&&n&&p&&!await mkAcc(n,p))toast('اللعبة اتحفظت على الموبايل بس، الحساب ما اتعملش (النت مش شغال). اعمله بعدين من الحساب.')};
+$('cp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('go').disabled)$('go').click()}});
+const accCard=()=>ACC?`<div class="card"><b>☁️ حسابك: ${esc(ACC.n)}</b><p>تقدمك بيتحفظ لوحده. ادخل من أي موبايل بالاسم وكلمة السر.</p><details style="box-shadow:none;background:none;padding:6px 0;margin:6px 0"><summary>🔐 غيّر كلمة السر</summary><input id="cp0" type="password" maxlength="30" autocomplete="current-password" placeholder="كلمة السر الحالية" style="margin-top:6px"><input id="cp1" type="password" maxlength="30" autocomplete="new-password" placeholder="كلمة السر الجديدة (6+)" style="margin-top:6px"><div id="cpe" class="lerr" role="alert"></div><button class="main" id="cpb" style="margin-top:6px">حفظ كلمة السر الجديدة</button></details><button class="dark" id="lo" style="width:100%;margin-top:8px">تسجيل خروج</button></div>`:`<div class="card"><b>☁️ اعمل حساب</b><p>عشان تدخل من أي موبايل من غير نسخ ولصق.</p><input id="a1" maxlength="20" autocomplete="username" autocapitalize="off" value="${esc(S.cap.n)}"><input id="a2" type="password" maxlength="30" autocomplete="new-password" placeholder="كلمة سر (6+)" style="margin-top:6px"><small class="lnote">مفيش استرجاع لو نسيتها، فاحفظها.</small><button class="main" id="a3" style="margin-top:6px">إنشاء الحساب</button></div>`;
+function accBind(){if($('lo'))$('lo').onclick=async()=>{if(!confirm('تسجّل خروج؟ ترجع بالاسم وكلمة السر.'))return;const v=localStorage.getItem('captain-v3');if(v)await fj('acc/'+ACC.k+'/s','PUT',v);try{localStorage.setItem('hw-ln',ACC.n)}catch(e){}['captain-v3','captain-uid','hw-acc','hw-pend'].forEach(k=>localStorage.removeItem(k));location.reload()};
+ if($('cpb'))$('cpb').onclick=async()=>{const b=$('cpb'),e=$('cpe'),p0=$('cp0').value,p1=$('cp1').value;e.textContent='';const w=flWait();if(w){e.textContent='استنى '+w+' ثانية وجرّب تاني';return}const bad=pwBad(ACC.n,p1);if(bad){e.textContent=bad;return}
+  b.disabled=true;const t=b.textContent;b.textContent='جاري الحفظ…';
+  try{const r=await accRead('acc/'+ACC.k);if(r.err||!r.v){e.textContent='مفيش اتصال، جرّب تاني';return}if(!await accVerify(r.v,ACC.k,p0)){flBad();e.textContent='كلمة السر الحالية غلط';return}flOk();const salt=newSalt(),x=await fj('acc/'+ACC.k,'PATCH',{pw2:await pbk(p1,salt,IT),salt,it:IT,v:2,pw:null});if(!x||x.error){e.textContent='ما اتحفظتش، جرّب تاني';return}toast('اتغيرت كلمة السر ✅');$('cp0').value='';$('cp1').value=''}
+  catch(x){console.warn(x);e.textContent='حصلت مشكلة، جرّب تاني'}finally{b.disabled=false;b.textContent=t}};
+ if($('a3'))$('a3').onclick=async()=>{const n=$('a1').value.trim(),p=$('a2').value;if(n.length<2)return toast('الاسم حرفين على الأقل');const bad=pwBad(n,p);if(bad)return toast(bad);if(await accTaken(n)==='taken')return toast('الاسم ده مستخدم');const b=$('a3');b.disabled=true;b.textContent='جاري الإنشاء…';toast(await mkAcc(n,p)?'اتعمل الحساب ✅':'ما اتحفظش، جرّب تاني');vAccount()}}
 const vE0=vExtra;vExtra=function(){vE0();document.querySelectorAll('[data-x=ex],[data-x=im],#sv').forEach(e=>e.remove())};
 /* ===== اختيار الشارع + تغيير الدوري بالفريق ===== */
 async function stPick(inp){openM(head('📍 اختار شارعك')+'<input id="sq" placeholder="دوّر..."><div id="sl"><p>بيحمّل...</p></div>');const[L,P]=await Promise.all([stList(),fj('players')]),cnt={};Object.values(P||{}).forEach(u=>{if(u&&u.st)cnt[u.st]=(cnt[u.st]||0)+1});
