@@ -4,10 +4,10 @@
  "description": "لعبة كورة الحواري",
  "lang": "ar",
  "dir": "rtl",
- "start_url": "./index.html",
+ "start_url": "./index.html?source=pwa",
  "scope": "./",
  "id": "./index.html",
- "display": "fullscreen",
+ "display": "standalone",
  "display_override": [
   "fullscreen",
   "standalone"
@@ -34,5 +34,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "prefer_related_applications": false
 }
